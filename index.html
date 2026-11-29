@@ -118,41 +118,6 @@ table.plan-t{font-size:13px}
 .plan-t tr.total td.sumc{background:#fde68a!important}.plan-t tr.total td.planc{background:#a5f3fc!important}
 .pct-good{background:#bbf7d0;color:#14532d}.pct-bad{background:#fecaca;color:#991b1b}.pct-mid{background:#fef08a;color:#713f12}
 .dash-panel,.admin-panel{display:none}.dash-panel.show,.admin-panel.show{display:block}
-/* ---------- โยนรูป (หน้าหลัก) ---------- */
-#upl{max-width:900px;margin:0 auto}
-#upl [hidden]{display:none!important}
-#upl h3{margin:0 0 10px}#upl h3::after{content:none}
-#upl .rec h3{font-size:16px;margin:14px 0 8px}
-#upDrop{display:block;border:3px dashed #10b981;border-radius:16px;background:#ecfdf5;text-align:center;padding:34px 16px;cursor:pointer}
-#upDrop.over{background:#d1fae5;border-color:#a67c00}
-#upDrop b{display:block;font-family:Prompt;font-size:20px;color:#065f46;margin-bottom:6px}
-#upl .opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;align-items:center}
-#upl input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
-#upl .btn{background:linear-gradient(180deg,#fff6cc,#d4af37);color:#3d2c00}
-#upl .btn.green{background:linear-gradient(180deg,#22a35a,#0f5c2e);color:#fff}
-#upl .btn.gray{background:#e2e8f0;color:#334155}
-#upl .btn:disabled{opacity:.5;cursor:wait}
-#upl .head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-#upl .head img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #d6c27a;cursor:zoom-in}
-#upl .head .name{flex:1;min-width:0;overflow-wrap:anywhere}
-#upl .badge{font-weight:700}
-#upl .b-wait{background:#e0f2fe;color:#075985}#upl .b-ok{background:#d1fae5;color:#047857}#upl .b-review{background:#fef08a;color:#713f12}#upl .b-err{background:#fee2e2;color:#b91c1c}#upl .b-gray{background:#f1f5f9;color:#475569}
-#upl .warn{background:#fef9c3;color:#713f12;border-left:4px solid #d4af37;border-radius:8px;padding:8px 12px 8px 28px;margin:8px 0;font-size:14px}
-#upl .err{background:#fee2e2;color:#b91c1c;border-radius:8px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}
-#upl .tbl{overflow-x:auto}
-#upl table{width:100%;border-collapse:collapse;font-size:14px}
-#upl th{background:#14532d;color:#fff3c4;padding:7px;text-align:left}
-#upl td{padding:5px 7px;border-bottom:1px solid #eee7cc}
-#upl td input{width:100%;min-width:110px}
-#upl td input.num{text-align:right}
-#upl .old{text-align:right;color:#64748b;white-space:nowrap}
-#upl .old.diff{color:#c2410c;font-weight:700}
-#upl .sub{display:block;font-size:12px;color:#64748b}
-#upl .cost{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#upl .cost input{width:100%;text-align:right}
-#upl .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
-#upl summary{cursor:pointer;font-weight:700;color:#14532d}
-#upl a{color:#0f5c2e}
 </style>
 </head>
 <body>
@@ -177,44 +142,6 @@ table.plan-t{font-size:13px}
     <div style="display:flex;justify-content:center;gap:20px;margin-top:30px;flex-wrap:wrap">
       <button class="btn btn-gold big" onclick="go('dash')">📊 เข้าดู Dashboard ผู้บริหาร</button>
       <button class="btn btn-green big" onclick="go('admin')">🔐 เข้าสู่ระบบ Admin (กรอกข้อมูล)</button>
-    </div>
-  </div>
-
-  <div id="upl">
-    <section class="card" id="upLogin" hidden>
-      <h3>📸 โยนรูปรายงาน แล้วระบบบันทึกให้</h3>
-      <form id="upLoginForm" class="opts">
-        <input type="password" id="upPw" placeholder="รหัสผ่านผู้ดูแล" required>
-        <button class="btn" id="upLoginBtn">เข้าสู่ระบบเพื่อโยนรูป</button>
-      </form>
-      <div class="err" id="upLoginErr" hidden></div>
-    </section>
-    <div id="upApp" hidden>
-      <section class="card">
-        <h3>📸 โยนรูปรายงาน แล้วระบบบันทึกให้</h3>
-        <label id="upDrop" for="upFile">
-          <b>ลากรูปมาวางที่นี่</b>
-          หรือกดเพื่อเลือกรูป / ถ่ายรูป / วางด้วย Ctrl+V (เลือกได้หลายรูป)
-          <span class="sub">รองรับ: เงินบำรุง, Planfin, เจ้าหนี้, วิกฤต 7 ระดับ, ต้นทุนหน่วยบริการ — ห้ามใช้รูปที่มีข้อมูลผู้ป่วย</span>
-        </label>
-        <input type="file" id="upFile" accept="image/*" multiple hidden>
-        <div class="opts"><label><input type="checkbox" id="upAuto" checked> บันทึกอัตโนมัติ (ถ้าพบจุดน่าสงสัยจะหยุดให้ตรวจก่อน)</label></div>
-        <details style="margin-top:12px">
-          <summary>ตัวเลือกเพิ่มเติม (ปกติไม่ต้องแก้)</summary>
-          <div class="opts">
-            <label>ตัวเลขในรูปเป็น
-              <select id="upBasis"><option value="auto">ให้ AI ดูเอง</option><option value="monthly">ยอดรายเดือน</option><option value="cumulative">ยอดสะสม</option></select>
-            </label>
-            <label>เดือนของรายงาน <select id="upMonth"></select> ปีงบ <select id="upYear"></select></label>
-          </div>
-        </details>
-        <div class="opts">
-          <a id="upSheet" target="_blank" rel="noopener">เปิด Google Sheet</a>
-          <a href="#" onclick="go('admin');document.querySelector('.tab[onclick*=a-set]').click();return false">ตั้งค่า API Key</a>
-          <a href="#" onclick="logout();return false">ออกจากระบบ</a>
-        </div>
-      </section>
-      <div id="upResults"></div>
     </div>
   </div>
 </section>
@@ -300,8 +227,10 @@ table.plan-t{font-size:13px}
         <div class="status-line" id="aStatus">พร้อมใช้งาน</div>
 
         <div class="card" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px dashed #10b981;margin-bottom:14px">
-          <h3 style="color:#065f46">🤖 AI อ่านรูปภาพรายงานอัตโนมัติ</h3>
-          <button class="btn btn-green" onclick="go('home')">📸 ไปโยนรูปที่หน้าหลัก</button>
+          <h3 style="color:#065f46">🤖 AI อ่านรูปภาพรายงานอัตโนมัติ (ข้อมูลเดือน + เจ้าหนี้ + วิกฤต 7 ระดับ + ต้นทุน)</h3>
+          <p class="note" style="color:#047857;margin-bottom:8px">เลือกปีและเดือนด้านบนให้ตรงกับรายงานก่อน แล้วอัปโหลดรูป AI จะอ่านเฉพาะคอลัมน์/แถวของเดือนที่เลือกและเติมลงฟอร์มให้ (ช่องที่ AI เติมจะเป็นสีเขียว กรุณาตรวจสอบก่อนกดบันทึก)</p>
+          <input type="file" id="aiImageFile" accept="image/*" style="display:none" onchange="handleAIImage(this)">
+          <button class="btn btn-green" onclick="$('#aiImageFile').click()">📸 เลือกรูปภาพรายงานเพื่อกรอกอัตโนมัติ</button>
         </div>
 
         <div id="monthForm"></div>
@@ -361,7 +290,7 @@ table.plan-t{font-size:13px}
         </div>
         <div class="card">
           <h3>🤖 ตั้งค่า Gemini API Key สำหรับ AI อ่านรูป</h3>
-          <input type="password" id="apiKeyIn" placeholder="วาง API Key จาก Google AI Studio" style="width:100%;margin-bottom:12px">
+          <input type="password" id="apiKeyIn" placeholder="AIzaSy..." style="width:100%;margin-bottom:12px">
           <button class="btn btn-gold" onclick="saveApiKey()">บันทึก Key ลงระบบ</button>
         </div>
       </div>
@@ -413,26 +342,18 @@ async function api(action,payload={},opts={}){
   const body=JSON.stringify(Object.assign({action,password:sessionStorage.getItem('pw')},payload));
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
-  // หลังบันทึก ถ้า backend ไม่ได้ส่งข้อมูลกลับมา จะดึงข้อมูลใหม่ด้วย refreshData
+  // หลังบันทึกจริง backend จะส่งข้อมูลทั้งหมดกลับมา (ไม่ส่งสำหรับ parseImage)
   if(j.data){
    ingest(j);
    if(!opts.keepForm){buildFilters();buildDashboard();}
   }
-  else if(j.updated&&(!opts.keepForm||action==='savePlan'))await refreshData(!opts.keepForm);
   return j;
  }finally{showLoading(false);}
-}
-async function refreshData(rebuild=true){
- try{
-  const r=await fetch(API_URL+'?action=getAll&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
-  ingest(j);if(rebuild){buildFilters();onFilter();}
- }catch(e){toast('บันทึกแล้ว แต่โหลดข้อมูลใหม่ไม่สำเร็จ กรุณากด F5','err');}
 }
 
 function go(view){
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id==='v-'+view));
  if(view==='admin')checkLogin();
- window.uploadRefresh&&uploadRefresh();
 }
 function adminTab(id,btn){
  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.toggle('show',p.id===id));
@@ -876,7 +797,6 @@ function checkLogin(){
  const pw=sessionStorage.getItem('pw');
  if(pw){$('#loginBox').style.display='none';$('#adminBox').style.display='block';}
  else{$('#loginBox').style.display='block';$('#adminBox').style.display='none';$('#pw').value='';}
- window.uploadRefresh&&uploadRefresh();
 }
 async function login(){
  const pw=$('#pw').value.trim();if(!pw)return;
@@ -904,6 +824,123 @@ function buildFilters(){
  if(keepFY&&ys.includes(+keepFY))$('#fYear').value=keepFY;
  const fy=+$('#fYear').value;refreshDashMonthOptions(keepFM);const avail=(D[fy]?Object.keys(D[fy]).map(Number):[]);if(keepFM&&avail.includes(+keepFM))$('#fMonth').value=keepFM;else $('#fMonth').value=String(avail.length?Math.max(...avail):12);
  dashFiltersInitialized=true;fillMonthForm();populateAllDashboardSelectors();if(document.querySelector('#planForm')&&!document.querySelector('#planForm input'))buildPlanForm();else fillPlanForm();
+}
+
+/* ---------- AI อ่านรูป ---------- */
+function resizeImage(file,maxSide=1200){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const k=Math.min(1,maxSide/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');
+   c.width=Math.round(img.width*k);
+   c.height=Math.round(img.height*k);
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+   ctx.drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);
+   resolve(c.toDataURL('image/jpeg',0.68).split(',')[1]);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('เปิดไฟล์รูปไม่ได้'));};
+  img.src=url;
+ });
+}
+
+// แปลงรหัสที่ AI ตอบ ให้เป็น id ของช่องในฟอร์ม โดยดูตามชนิดรายงาน
+// (กลุ่มเงินบำรุงใช้ id ลงท้าย _cashIn / _cashOut ส่วนกลุ่มหลักใช้ id ปกติ)
+function mapAiCode(type,k){
+ let c=String(k).toUpperCase().replace(/[\s.]/g,'');
+ if(c==='P61')c='P061';
+ if(type==='cash'){
+  if(c==='P99_IN'||c==='P99IN')return 'P99_cashIn';
+  if(c==='P99_OUT'||c==='P99OUT')return 'P99_cashOut';
+  if(/^P(0[4-9]|1[0-3]|061)$/.test(c))return c+'_cashIn';
+  if(/^P(1[4-9]|2[0-8]|151)$/.test(c))return c+'_cashOut';
+  return null;
+ }
+ if(type==='planfin'){
+  if(c==='P40'||c==='NWC')return 'NWC';
+  if(/^P(0[4-9]|1[0-3]|061|1[4-9]|2[0-5]|151|421|50|60)$/.test(c))return c;
+  return null;
+ }
+ if(type==='crisis'){
+  return ({CR:'CR',QR:'QR',CASH:'CASH',NWC:'NWC',NIDEP:'NIDEP'})[c]||null;
+ }
+ return null;
+}
+
+// ต้นทุนหน่วยบริการ: เติมลงฟอร์มของ "เดือนที่เลือก" (ไม่ดูไตรมาส)
+function fillCostFromAI(vals,y,m){
+ $('#costYear').value=y;$('#costMonth').value=String(m);
+ fillCostForm();
+ const map={hospTotal:'costHospTotal',hospUsed:'costHospUsed',ipUsed:'costIPUsed',opMean:'costOPMean',opSd:'costOPSD',opLimit:'costOPLimit',ipMean:'costIPMean',ipSd:'costIPSD',ipLimit:'costIPLimit'};
+ let n=0;
+ Object.entries(map).forEach(([k,id])=>{
+  const x=parseNum(vals[k]);
+  if(x!=null){const el=$('#'+id);el.value=x;el.classList.add('ai-filled');n++;}
+ });
+ const card=$('#costYear').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+ return n;
+}
+
+async function handleAIImage(input){
+ const file=input.files[0];if(!file)return;
+ const sy=+$('#aYear').value,sm=+$('#aMonth').value;
+ const ctx={monthLabel:monthLabel(sy,sm),monthName:FULL_MONTHS[sm-1],calMonth:((sm+8)%12)+1,calYearBE:sm<=3?sy-1:sy};
+ toast(`🤖 AI กำลังอ่านรูปภาพ สำหรับเดือน ${ctx.monthLabel} ... (อาจใช้เวลา 10-60 วินาที)`);
+ try{
+  const base64=await resizeImage(file);
+  const res=await api('parseImage',Object.assign({image:base64,mimeType:'image/jpeg'},ctx));
+  const r=res.result||{};
+  const type=String(r.report_type||'').toLowerCase();
+  const vals=r.values||{};
+  const hasVals=Object.keys(vals).length>0;
+
+  if(hasVals&&!['cash','planfin','crisis','cost'].includes(type)){
+   throw new Error('AI ระบุชนิดรายงานไม่ได้ ลองถ่ายให้เห็นหัวรายงานชัดๆ แล้วลองใหม่');
+  }
+
+  // ค่าที่ AI เติมเป็นยอดของเดือนที่เลือกโดยตรง ไม่ใช่ยอดสะสม จึงปิดโหมด "กรอกยอดสะสม"
+  if($('#aCum').checked){$('#aCum').checked=false;fillMonthForm();}
+  document.querySelectorAll('input.ai-filled').forEach(x=>x.classList.remove('ai-filled'));
+
+  let filled=0;
+  if(type==='cost'){
+   filled=fillCostFromAI(vals,sy,sm);
+  }else{
+   Object.entries(vals).forEach(([k,val])=>{
+    const id=mapAiCode(type,k);if(!id)return;
+    const el=document.getElementById('in_'+id);
+    const num=parseNum(val);
+    if(el&&num!=null){
+     el.value=num;el.classList.add('ai-filled');filled++;
+     const d=el.closest('details');if(d)d.open=true;
+    }
+   });
+  }
+
+  const creds=(Array.isArray(r.creditors)?r.creditors:[]).filter(c=>c&&c.n&&!/^\s*รวม/.test(String(c.n)));
+  if(creds.length)fillCredForm(creds.map(c=>({n:c.n,g:c.g,a:parseNum(c.a)??0})));
+
+  // เตือนถ้าเดือนในรูปไม่ตรงกับเดือนที่เลือกในฟอร์ม
+  let warn='';
+  const rm=+r.report_month,ry=+r.report_year_be;
+  if(rm>=1&&rm<=12&&ry>2500){
+   const fm=((rm-10+12)%12)+1,fy=ry+(rm>=10?1:0);
+   if(fy!==sy||fm!==sm)warn=` ⚠️ รูปนี้เป็นรายงานเดือน ${monthLabel(fy,fm)} แต่ฟอร์มเลือก ${monthLabel(sy,sm)} กรุณาตรวจสอบเดือนก่อนบันทึก`;
+  }
+
+  calcTotals();
+  const label={cash:'รายงานเงินบำรุง',planfin:'รายงาน Planfin',creditors:'ตารางเจ้าหนี้',crisis:'ตารางวิกฤต 7 ระดับ',cost:'ตารางต้นทุนหน่วยบริการ'}[type]||'รายงาน';
+  const ok=filled||creds.length;
+  const hint=type==='cost'?' (กดปุ่ม "บันทึกข้อมูลต้นทุนรายเดือน" ในกล่องต้นทุนเพื่อบันทึก)':' (ตรวจสอบก่อนกดบันทึก)';
+  toast(ok?`AI อ่าน${label}ของ ${ctx.monthLabel} สำเร็จ: ข้อมูล ${filled} รายการ`+(creds.length?`, เจ้าหนี้ ${creds.length} รายการ`:'')+' ✔'+hint+warn
+          :'AI อ่านรูปแล้วแต่ไม่พบข้อมูลที่ตรงกับฟอร์ม (ตรวจสอบว่าเลือกเดือนตรงกับรูป)',(ok&&!warn)?'':'err');
+ }catch(e){
+  toast('อ่านรูปไม่สำเร็จ: '+e.message,'err');
+ }finally{
+  input.value='';
+ }
 }
 
 /* ---------- ฟอร์มรายเดือน ---------- */
@@ -998,255 +1035,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(!API_URL.includes('script.google.com')){toast('กรุณาใส่ API_URL ของคุณ','err');return;}
  loadData();
 });
-</script>
-<script>
-(()=>{
-const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1fDggTuVukkH8WxPJZ6X2MEDQFoBc2l-WyYrEzwTRDEk/edit';
-
-const TYPES={cash:'เงินบำรุง รายรับ–รายจ่าย',planfin:'Planfin',creditors:'ทะเบียนเจ้าหนี้',crisis:'วิกฤต 7 ระดับ',cost:'ต้นทุนหน่วยบริการ',unknown:'ไม่ทราบชนิด'};
-const COST_LABELS={hospTotal:'รพ.ทั้งหมด',hospUsed:'รพ.OPD ใช้คำนวณ',opMean:'OPD Mean',opSd:'OPD 1SD',opLimit:'OPD Mean+1SD',ipUsed:'รพ.IPD ใช้คำนวณ',ipMean:'IPD Mean',ipSd:'IPD 1SD',ipLimit:'IPD Mean+1SD'};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>n==null?'-':Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const edit=n=>n==null?'':Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6});
-const monthLabel=(fy,m)=>MONTHS[m-1]+' '+(m<=3?fy-1:fy);
-const monthOptions=(sel,first)=>`<option value="">${first}</option>`+MONTHS.map((x,i)=>`<option value="${i+1}"${sel===i+1?' selected':''}>${x}</option>`).join('');
-const yearOptions=sel=>{const ys=[0,1,2,3].map(i=>curFY()-i);if(sel&&!ys.includes(sel))ys.unshift(sel);return ys.map(y=>`<option${y===sel?' selected':''}>${y}</option>`).join('');};
-
-async function post(action,payload={}){
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,password:sessionStorage.getItem('pw')},payload))});
- let j;try{j=await r.json();}catch(e){throw new Error('เซิร์ฟเวอร์ตอบผิดรูปแบบ ตรวจสอบการ Deploy ของ Apps Script');}
- if(!j.ok)throw new Error(j.error==='unknown action'?'ยังไม่ได้ Deploy Code.gs เวอร์ชันใหม่':(j.error||'เกิดข้อผิดพลาด'));
- return j;
-}
-
-/* ---------- เข้าสู่ระบบ (ใช้รหัสและสถานะเดียวกับหน้า Admin) ---------- */
-function showApp(){
- const on=!!sessionStorage.getItem('pw');$('#upLogin').hidden=on;$('#upApp').hidden=!on;
- if(!on)$('#upResults').innerHTML='';
-}
-window.uploadRefresh=showApp;
-async function upLogin(ev){
- ev.preventDefault();
- const pw=$('#upPw').value.trim();$('#upLoginErr').hidden=true;$('#upLoginBtn').disabled=true;
- try{await post('login',{password:pw});sessionStorage.setItem('pw',pw);$('#upPw').value='';checkLogin();}
- catch(e){$('#upLoginErr').textContent=e.message;$('#upLoginErr').hidden=false;}
- finally{$('#upLoginBtn').disabled=false;}
-}
-
-/* ---------- รับรูป ---------- */
-function resizeImage(file,maxSide=2400){
- return new Promise((resolve,reject)=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const k=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');
-   c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-   URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.9).split(',')[1]);
-  };
-  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('เปิดไฟล์รูปไม่ได้ (ใช้ไฟล์ JPG หรือ PNG)'));};
-  img.src=url;
- });
-}
-
-// อ่านพร้อมกันได้หลายรูป แต่บันทึกทีละรูปตามลำดับที่โยน เพื่อให้ยอดสะสมคำนวณถูก
-const MAX_PARALLEL=3;
-let queue=Promise.resolve(),saveCount=0,active=0;
-const waiting=[];
-async function limited(fn){
- if(active>=MAX_PARALLEL)await new Promise(r=>waiting.push(r));else active++;
- try{return await fn();}
- finally{const next=waiting.shift();if(next)next();else active--;}
-}
-function start(card){
- const reading=limited(()=>readCard(card));
- reading.catch(()=>{}); // จัดการข้อผิดพลาดใน finishCard
- queue=queue.then(()=>finishCard(card,reading));
-}
-function addFiles(files){
- [...files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
-  const card={file,url:URL.createObjectURL(file),status:'wait',msg:'รอคิว',result:null,ai:null,undo:null,
-   auto:$('#upAuto').checked,basis:$('#upBasis').value,
-   override:$('#upMonth').value?{year:+$('#upYear').value,month:+$('#upMonth').value}:null,
-   el:document.createElement('section')};
-  card.el.className='card';$('#upResults').prepend(card.el);render(card);
-  start(card);
- });
-}
-async function readCard(card){
- const t0=Date.now(),secs=()=>Math.round((Date.now()-t0)/1000);
- setStatus(card,'wait','AI กำลังอ่าน…');
- const tick=setInterval(()=>{const b=card.el.querySelector('.badge');if(b)b.textContent='AI กำลังอ่าน… '+secs()+' วิ';},1000);
- try{
-  const image=await resizeImage(card.file);
-  card.savesAtRead=saveCount;
-  const res=await post('readImage',{image,mimeType:'image/jpeg',basis:card.basis,override:card.override});
-  card.info=res.model?`อ่านด้วย ${res.model} • AI ใช้ ${res.aiSeconds} วิ • รวม ${secs()} วิ`:'';
-  setStatus(card,'wait','อ่านแล้ว รอรูปก่อนหน้า');
-  return res;
- }finally{clearInterval(tick);}
-}
-async function finishCard(card,reading){
- try{
-  let res=await reading;
-  card.ai=res.ai;
-  // มีรูปอื่นบันทึกไประหว่างที่อ่าน ให้คำนวณใหม่จากข้อมูลในชีตล่าสุด
-  if(saveCount!==card.savesAtRead)res=await post('prepare',{ai:card.ai,basis:card.basis,override:card.override});
-  card.result=res;
-  if(card.auto&&!res.needsReview){
-   setStatus(card,'wait','กำลังบันทึก…'); // ต้องสร้างตารางก่อน เพราะการบันทึกอ่านค่าจากตาราง
-   await save(card);
-  }else setStatus(card,'review',res.records.length?'รอตรวจสอบ (ยังไม่บันทึก)':'ไม่ได้บันทึก');
- }catch(e){card.error=e.message;setStatus(card,'err',card.result?'บันทึกไม่สำเร็จ':'ไม่สำเร็จ');}
-}
-function setStatus(card,status,msg){card.status=status;card.msg=msg;render(card);}
-
-/* ---------- แสดงผล ---------- */
-function render(card){
- const res=card.result,saved=card.status==='saved';
- const cls={wait:'b-wait',saved:'b-ok',review:'b-review',err:'b-err',undone:'b-gray'}[card.status];
- let h=`<div class="head"><img src="${card.url}" alt="รูปรายงาน" onclick="window.open(this.src)">
-  <div class="name"><b>${esc(card.file.name)}</b><span class="sub">${res?esc(TYPES[res.type])+(res.basis==='cumulative'?' • ยอดสะสม (แปลงเป็นรายเดือนแล้ว)':''):''}</span><span class="sub">${esc(card.info||'')}</span></div>
-  <span class="badge ${cls}">${esc(card.msg)}</span></div>`;
- if(card.error)h+=`<div class="err">${esc(card.error)}</div>`;
- if(res){
-  if(res.warnings.length)h+=`<ul class="warn">${res.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
-  const single=res.records.length===1;
-  if(!saved&&(res.type==='cash'||res.type==='planfin'))h+=`<div class="opts">ตัวเลขในรูปเป็น <select class="pb" aria-label="ชนิดยอด">${res.basis==='monthly'||res.basis==='cumulative'?'':'<option value="">ไม่แน่ใจ – กรุณาเลือก</option>'}<option value="monthly"${res.basis==='monthly'?' selected':''}>ยอดรายเดือน</option><option value="cumulative"${res.basis==='cumulative'?' selected':''}>ยอดสะสม</option></select></div>`;
-  res.records.forEach((r,i)=>{
-   h+=`<div class="rec" data-i="${i}">`;
-   if(single&&!saved){
-    h+=`<h3>เดือน <select class="pm" aria-label="เดือน">${monthOptions(r.month,'เลือกเดือน')}</select> ปีงบ <select class="py" aria-label="ปีงบ">${yearOptions(r.year||curFY())}</select></h3>`;
-   }else h+=`<h3>${r.month?'📅 '+monthLabel(r.year,r.month)+' (ปีงบ '+r.year+')':'⚠️ ไม่ทราบเดือน (จะไม่ถูกบันทึก — ถ่ายให้เห็นหัวคอลัมน์แล้วโยนใหม่)'}</h3>`;
-   if(r.warnings.length)h+=`<ul class="warn">${r.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
-   if(r.items.length){
-    h+=`<div class="tbl"><table><thead><tr><th>รายการ</th><th>ตัวเลขที่จะบันทึก</th><th>ค่าเดิมในชีต</th></tr></thead><tbody>`+
-     r.items.map(x=>`<tr><td>${esc(x.name)}<span class="sub">${esc(x.code)}${x.raw!=null?' • ในรูป (สะสม) '+fmt(x.raw):''}</span></td>
-      <td><input class="num v" data-code="${esc(x.code)}" inputmode="decimal" value="${edit(x.value)}" aria-label="${esc(x.name)}"></td>
-      <td class="old${x.old!=null&&Math.abs(x.old-x.value)>0.005?' diff':''}">${fmt(x.old)}</td></tr>`).join('')+'</tbody></table></div>';
-   }
-   if(r.creditors){
-    h+=`<div class="tbl"><table><thead><tr><th>เจ้าหนี้</th><th>กลุ่ม</th><th>จำนวนเงิน</th></tr></thead><tbody>`+
-     r.creditors.map(c=>`<tr class="cr"><td><input class="cn" value="${esc(c.n)}" aria-label="ชื่อเจ้าหนี้"></td><td><input class="cg" value="${esc(c.g)}" aria-label="กลุ่ม"></td><td><input class="num ca" inputmode="decimal" value="${edit(c.a)}" aria-label="จำนวนเงิน"></td></tr>`).join('')+'</tbody></table></div>';
-   }
-   if(r.cost){
-    h+='<div class="cost">'+Object.entries(COST_LABELS).map(([k,l])=>`<label>${l}<input class="cost-v" data-k="${k}" inputmode="decimal" value="${r.cost[k]??''}"></label>`).join('')+'</div>';
-   }
-   h+='</div>';
-  });
- }
- if(card.status!=='wait'){
-  h+='<div class="actions">';
-  if(!res)h+='<button class="btn" data-act="retry">ลองใหม่</button>';
-  if(res&&res.records.some(r=>r.month)){
-   h+=saved?'<button class="btn" data-act="save">💾 บันทึกที่แก้ไข</button>':'<button class="btn green" data-act="save">💾 บันทึกลง Google Sheet</button>';
-  }
-  if(card.undo)h+='<button class="btn gray" data-act="undo">↩️ ยกเลิกการบันทึกรูปนี้</button>';
-  if(res&&!saved)h+='<button class="btn gray" data-act="recalc">🔄 คำนวณใหม่</button>';
-  h+='<button class="btn gray" data-act="close">ปิด</button></div>';
- }
- card.el.innerHTML=h;
- card.el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(card,b.dataset.act));
- card.el.querySelectorAll('.pm,.py').forEach(s=>s.onchange=()=>act(card,'period'));
- card.el.querySelectorAll('.pb').forEach(s=>s.onchange=()=>act(card,'basis'));
-}
-
-function num(text,label){
- const t=String(text).replace(/[,\s฿]/g,'');
- const n=Number(/^\(.*\)$/.test(t)?'-'+t.slice(1,-1):t);
- if(t===''||!Number.isFinite(n))throw new Error('ตัวเลขไม่ถูกต้องที่ '+label);
- return n;
-}
-// อ่านค่าจากหน้าจอ (รวมที่ผู้ใช้แก้ไข)
-function collect(card){
- const out=[];
- card.result.records.forEach((r,i)=>{
-  if(!r.month)return;
-  const box=card.el.querySelector(`.rec[data-i="${i}"]`),rec={year:r.year,month:r.month,values:{}};
-  box.querySelectorAll('.v').forEach(el=>{
-   const code=el.dataset.code,item=r.items.find(x=>x.code===code);
-   const text=el.value.trim();
-   item.value=text===''?null:num(text,code);
-   if(text!=='')rec.values[code]=item.value;
-   else if(card.status==='saved')rec.values[code]=''; // ลบค่าที่บันทึกไปแล้ว
-  });
-  if(r.creditors){
-   rec.creditors=[...box.querySelectorAll('.cr')].map(tr=>{
-    const n=tr.querySelector('.cn').value.trim(),g=tr.querySelector('.cg').value.trim();
-    return {n,g,a:n?num(tr.querySelector('.ca').value,'เจ้าหนี้ '+n):0};
-   });
-   r.creditors=rec.creditors;
-   rec.creditors=rec.creditors.filter(c=>c.n);
-  }
-  if(r.cost){
-   rec.cost={};
-   box.querySelectorAll('.cost-v').forEach(el=>{rec.cost[el.dataset.k]=num(el.value,COST_LABELS[el.dataset.k]);});
-   r.cost=rec.cost;
-  }
-  out.push(rec);
- });
- return out;
-}
-async function save(card){
- const records=collect(card);
- if(!records.length)throw new Error('ยังไม่ได้เลือกเดือน');
- const res=await post('saveImport',{records,fileName:card.file.name});
- saveCount++;
- // เก็บค่าก่อนบันทึกครั้งแรกไว้สำหรับยกเลิก
- if(!card.undo)card.undo=res.previous;
- card.error=null;
- setStatus(card,'saved','บันทึกแล้ว ✔');
- refreshData();
-}
-async function recalc(card,override){
- const res=await post('prepare',{ai:card.ai,basis:card.basis,override});
- card.result=res;card.error=null;
- setStatus(card,'review','รอตรวจสอบ (ยังไม่บันทึก)');
-}
-async function act(card,name){
- if(name==='close'){card.el.remove();URL.revokeObjectURL(card.url);return;}
- if(name==='retry'){card.error=null;setStatus(card,'wait','รอคิว');start(card);return;}
- const controls=card.el.querySelectorAll('button,select');
- controls.forEach(b=>b.disabled=true);
- try{
-  if(name==='save')await save(card);
-  else if(name==='undo'){
-   if(!confirm('คืนค่าในชีตกลับไปเป็นก่อนบันทึกรูปนี้?'))return;
-   await post('saveImport',{records:card.undo,fileName:'ยกเลิก: '+card.file.name});
-   saveCount++;
-   card.undo=null;card.error=null;
-   setStatus(card,'undone','ยกเลิกแล้ว');
-   refreshData();
-  }else if(name==='basis'){
-   const b=card.el.querySelector('.pb').value;
-   if(b){card.basis=b;await recalc(card,card.override);}
-  }else if(name==='recalc')await recalc(card,card.override);
-  else if(name==='period'){
-   const m=+card.el.querySelector('.pm').value,y=+card.el.querySelector('.py').value;
-   if(m){card.override={year:y,month:m};await recalc(card,card.override);}
-  }
- }catch(e){
-  // แสดงข้อผิดพลาดโดยไม่ล้างตัวเลขที่ผู้ใช้แก้ไว้
-  let box=card.el.querySelector('.err');
-  if(!box){box=document.createElement('div');box.className='err';card.el.querySelector('.head').after(box);}
-  box.textContent=e.message;
- }finally{controls.forEach(b=>b.disabled=false);}
-}
-
-/* ---------- เริ่มต้น ---------- */
-$('#upMonth').innerHTML=monthOptions(0,'อ่านจากรูป');
-$('#upYear').innerHTML=yearOptions(curFY());
-$('#upSheet').href=SHEET_URL;
-$('#upLoginForm').onsubmit=upLogin;
-$('#upFile').onchange=e=>{addFiles(e.target.files);e.target.value='';};
-const drop=$('#upDrop');
-const ready=()=>$('#v-home').classList.contains('show')&&!$('#upApp').hidden;
-['dragover','drop'].forEach(n=>window.addEventListener(n,e=>e.preventDefault()));
-drop.addEventListener('dragover',()=>drop.classList.add('over'));
-drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
-window.addEventListener('drop',e=>{drop.classList.remove('over');if(ready())addFiles(e.dataTransfer.files);});
-window.addEventListener('paste',e=>{if(ready()&&e.clipboardData.files.length)addFiles(e.clipboardData.files);});
-showApp();
-})();
 </script>
 </body>
 </html>
