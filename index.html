@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{--g0:#052e22;--g1:#0b3d2e;--g2:#14532d;--g3:#1f7a4d;--g4:#10b981;--au2:#f5d76e;--au3:#d4af37;--au4:#a67c00;--red:#dc2626;--ok:#059669;--ink:#1e293b;--muted:#64748b}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -69,7 +68,6 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .gt{color:#fde68a}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px 18px;padding:16px}
 .fi{display:flex;flex-direction:column;gap:4px;font-size:14px}.fi b{color:var(--g3)}.fi input{text-align:right}
-input.ai-filled{background:linear-gradient(180deg,#ecfdf5,#d1fae5);border-color:#10b981}
 .savebar{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(0,0,0,.2);margin-top:10px}
 .note{font-size:13px;color:var(--muted);margin-top:6px}
 .status-line{padding:8px 12px;border-radius:10px;background:#fef9c3;color:#713f12;font-size:14px;margin-bottom:12px}
@@ -225,13 +223,13 @@ table.plan-t{font-size:13px}
           <div><label>เดือน</label><select id="aMonth" onchange="fillMonthForm()"></select></div>
           <label class="chk" style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--g2)"><input type="checkbox" id="aCum" onchange="fillMonthForm()"> กรอกยอดสะสม</label>
         </div>
-        <div class="status-line" id="aStatus">พร้อมใช้งาน</div>
 
-        <div class="card" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px dashed #10b981;margin-bottom:14px">
-          <h3 style="color:#065f46">📷 OCR อ่านภาพรายงานอัตโนมัติ (เงินบำรุง + Planfin + เจ้าหนี้ + วิกฤต 7 ระดับ + ต้นทุน)</h3>
-          <p class="note" style="color:#047857;margin-bottom:8px">เลือกปีและเดือนให้ตรงกับรายงานก่อน ระบบใช้ OCR ภาษาไทย/อังกฤษในเบราว์เซอร์ อ่านข้อความจากภาพโดยไม่ส่งภาพไป Gemini จากนั้นจับคู่ข้อมูลที่รู้จักและเติมช่องสีเขียว กรุณาตรวจสอบทุกตัวเลขก่อนบันทึก</p>
-          <input type="file" id="aiImageFile" accept="image/*" style="display:none" onchange="handleAIImage(this)">
-          <button class="btn btn-green" onclick="$('#aiImageFile').click()">📸 เลือกรูปภาพรายงานเพื่ออ่าน OCR</button>
+        <div class="card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px dashed #60a5fa;margin-bottom:14px">
+          <h3 style="color:#1e40af">📄 บันทึกข้อมูลจากรายงานต้นฉบับ</h3>
+          <p class="note" style="color:#1e40af;margin-bottom:8px">เปิดไฟล์ PDF หรือภาพรายงานต้นฉบับไว้เทียบ แล้วกรอกตัวเลขลงในช่องตามรหัสรายการ ระบบจะคำนวณยอดรวมและตรวจสอบข้อมูลให้ก่อนบันทึก ไม่มีการใช้ OCR หรือ AI อ่านตัวเลข จึงไม่เดาค่าจากภาพและลดความเสี่ยงการบันทึกยอดผิด</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill">✓ กรอกตามรหัสรายการ</span><span class="pill">✓ คำนวณยอดรวมอัตโนมัติ</span><span class="pill">✓ ตรวจสอบก่อนบันทึก</span>
+          </div>
         </div>
 
         <div id="monthForm"></div>
@@ -289,10 +287,7 @@ table.plan-t{font-size:13px}
           <input type="password" id="newPw" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" style="width:100%;margin-bottom:12px">
           <button class="btn btn-gold" onclick="changePassword()">บันทึกรหัสผ่านใหม่</button>
         </div>
-        <div class="card">
-          <h3>📷 การอ่านรายงานด้วย OCR</h3>
-          <p class="note">ประมวลผลในเบราว์เซอร์ ไม่ต้องใช้ Gemini API Key ภาพจะไม่ถูกส่งไปยังบริการ AI</p>
-        </div>
+
       </div>
     </div>
   </div>
@@ -303,7 +298,7 @@ table.plan-t{font-size:13px}
 <div id="toast"></div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxfzup8_kKBGjz51RhWQc-sYtrn38JiFI9vcZ2NtI41CTcAetgLFe0ngOttIcA1WpfO/exec'; // <-- ถ้า Deploy ใหม่เป็น URL ใหม่ ให้เปลี่ยนตรงนี้
+const API_URL = 'https://script.google.com/macros/s/AKfycbxfzup8_kKBGjz51RhWQc-sYtrn38JiFI9vcZ2NtI41CTcAetgLFe0ngOttIcA1WpfO/exec'; // ต้องเป็น URL ของ Web App ที่ Deploy จาก Code.gs ชุดนี้
 const MONTHS=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 const GROUPS={
  income:{title:'รายได้ (Planfin)',type:'flow',items:[['P04','รายได้ UC'],['P05','รายได้จาก EMS'],['P06','รายได้ค่ารักษาเบิกต้นสังกัด'],['P061','รายได้ค่ารักษา อปท.'],['P07','รายได้ค่ารักษาเบิกจ่ายตรงกรมบัญชีกลาง'],['P08','รายได้ประกันสังคม'],['P09','รายได้แรงงานต่างด้าว'],['P10','รายได้ค่ารักษาและบริการอื่นๆ'],['P11','รายได้งบประมาณส่วนบุคลากร'],['P12','รายได้อื่น'],['P13','รายได้งบลงทุน']]},
@@ -330,11 +325,11 @@ const v=(y,m,c)=>D[y]?.[m]?.[c];
 function showLoading(b){$('#loading').classList.toggle('show',b);}
 let tt;function toast(msg,type){const t=$('#toast');t.textContent=msg;t.className='show '+(type||'');clearTimeout(tt);tt=setTimeout(()=>t.className='',type==='err'?8000:3500);}
 
-async function loadData(){
- showLoading(true);
- try{const r=await fetch(API_URL+'?action=getAll&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);ingest(j);buildFilters();buildDashboard();}
+async function loadData(opts={}){
+ if(!opts.silent)showLoading(true);
+ try{const r=await fetch(API_URL+'?action=getAll');const j=await r.json();if(!j.ok)throw new Error(j.error);ingest(j);buildFilters();buildDashboard();}
  catch(e){toast('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: '+e.message,'err');}
- finally{showLoading(false);}
+ finally{if(!opts.silent)showLoading(false);}
 }
 async function api(action,payload={},opts={}){
  showLoading(true);
@@ -342,10 +337,9 @@ async function api(action,payload={},opts={}){
   const body=JSON.stringify(Object.assign({action,password:sessionStorage.getItem('pw')},payload));
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
-  // หลังบันทึกจริง backend จะส่งข้อมูลทั้งหมดกลับมา (ไม่ส่งสำหรับ parseImage)
-  if(j.data){
-   ingest(j);
-   if(!opts.keepForm){buildFilters();buildDashboard();}
+  // Backend ส่ง acknowledgement ขนาดเล็กเพื่อลดเวลารอ; โหลดข้อมูลใหม่เพียงครั้งเดียวหลังบันทึก
+  if(j.updated){
+   await loadData({silent:true});
   }
   return j;
  }finally{showLoading(false);}
@@ -362,7 +356,12 @@ function adminTab(id,btn){
 function dashTab(id,btn){
  document.querySelectorAll('.dash-panel').forEach(p=>p.classList.toggle('show',p.id===id));
  document.querySelectorAll('#dashTabs .tab').forEach(b=>b.classList.toggle('active',b===btn));
- if(id==='p-cashin')renderCashPanel('cashIn'); if(id==='p-cashout')renderCashPanel('cashOut'); if(id==='p-crisis')renderCashPanel('crisis'); if(id==='p-cost')renderCostDashboard(); if(id==='p-cred')renderCredDashboard();
+ if(id==='p-pf'){populateDetailItems();renderDetailDashboard();}
+ if(id==='p-cashin'){populateAllDashboardSelectors();renderCashPanel('cashIn');renderPlanMatrix('cashIn');}
+ if(id==='p-cashout'){populateAllDashboardSelectors();renderCashPanel('cashOut');renderPlanMatrix('cashOut');}
+ if(id==='p-crisis'){populateAllDashboardSelectors();renderCashPanel('crisis');}
+ if(id==='p-cost')renderCostDashboard();
+ if(id==='p-cred')renderCredDashboard();
 }
 
 // Dashboard วิเคราะห์รายเดือน/ไตรมาส/ปีงบประมาณ และเปรียบเทียบปีก่อน
@@ -407,8 +406,8 @@ function buildDashboard(){
  let t='<thead><tr><th>หมวด</th><th>รหัส</th><th>รายการ</th><th>ปีปัจจุบัน</th>'+(compare==='prev'?'<th>ปีก่อน</th><th>ผลต่าง</th><th>เปลี่ยนแปลง</th>':'')+'</tr></thead><tbody>';
  FORM_GROUPS.forEach(g=>GROUPS[g].items.forEach(([c,n])=>{const a=dashVal(y,codeOf(g,c),ms,mode),b=dashVal(py,codeOf(g,c),ms,mode);t+=`<tr><td>${GROUPS[g].title}</td><td>${c}</td><td>${n}</td><td class="num">${fmt(a)}</td>`+(compare==='prev'?`<td class="num">${fmt(b)}</td><td class="num">${fmt(a-b)}</td><td class="num">${b?fmt(pctChange(a,b))+'%':'-'}</td>`:'')+'</tr>';}));
  $('#pfTable').innerHTML=t+'</tbody>';
- renderCredDashboard();
- populateDetailItems();renderDetailDashboard();populateAllDashboardSelectors();renderCashPanel('cashIn');renderCashPanel('cashOut');renderCashPanel('crisis');renderCostDashboard();renderOvSummary();renderPlanMatrix('cashIn');renderPlanMatrix('cashOut');
+ // วาดเฉพาะหน้า Overview ที่ผู้ใช้เห็นก่อน ส่วนกราฟ/ตารางแท็บอื่นจะวาดเมื่อเปิดแท็บนั้น
+ renderOvSummary();
 }
 function populateDetailItems(){const g=$('#pfGroup')?.value||'income',sel=$('#pfItem');if(!sel)return;const old=sel.value;sel.innerHTML=GROUPS[g].items.map(([c,n])=>`<option value="${c}">${c} – ${n}</option>`).join('');if(GROUPS[g].items.some(x=>x[0]===old))sel.value=old;}
 function renderDetailDashboard(){
@@ -826,175 +825,9 @@ function buildFilters(){
  dashFiltersInitialized=true;fillMonthForm();populateAllDashboardSelectors();if(document.querySelector('#planForm')&&!document.querySelector('#planForm input'))buildPlanForm();else fillPlanForm();
 }
 
-/* ---------- OCR อ่านรูปรายงานในเบราว์เซอร์ ---------- */
-function mapAiCode(type,k){
- let c=String(k).toUpperCase().replace(/[\s.]/g,'');
- if(c==='P61')c='P061';
- if(type==='cash'){
-  if(c==='P99_IN'||c==='P99IN')return 'P99_cashIn';
-  if(c==='P99_OUT'||c==='P99OUT')return 'P99_cashOut';
-  if(/^P(0[4-9]|1[0-3]|061)$/.test(c))return c+'_cashIn';
-  if(/^P(1[4-9]|2[0-8]|151)$/.test(c))return c+'_cashOut';
-  return null;
- }
- if(type==='planfin'){
-  if(c==='P40'||c==='NWC')return 'NWC';
-  if(/^P(0[4-9]|1[0-3]|061|1[4-9]|2[0-5]|151|421|50|60)$/.test(c))return c;
-  return null;
- }
- if(type==='crisis')return ({CR:'CR',QR:'QR',CASH:'CASH',NWC:'NWC',NIDEP:'NIDEP'})[c]||null;
- return null;
-}
-function ocrNormalize(s){
- return String(s||'').replace(/[๐-๙]/g,ch=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(ch))
-  .replace(/[，]/g,',').replace(/[−–—]/g,'-').replace(/[Oo]/g,'0')
-  .replace(/[Il|]/g,'1').replace(/\s+/g,' ').trim();
-}
-function ocrNumbers(s){
- const t=ocrNormalize(s).replace(/บาท/g,'');
- const matches=t.match(/-?\(?\d[\d,]*(?:\.\d+)?\)?/g)||[];
- return matches.map(x=>{let neg=/^\(.*\)$/.test(x);let n=Number(x.replace(/[(),]/g,''));return Number.isFinite(n)?(neg?-n:n):null;}).filter(x=>x!==null);
-}
-function ocrDetectType(text){
- const t=ocrNormalize(text).toLowerCase();
- if(/mean\s*\+\s*1sd|mean\+1sd|ต้นทุนผู้ป่วย|ต้นทุนผู้ป่วยใน|ต้นทุนผู้ป่วยนอก/.test(t))return 'cost';
- if(/risk\s*scoring|liquid\s*index|survival\s*index|วิกฤต.{0,10}7/.test(t))return 'crisis';
- if(/เจ้าหนี้คงเหลือ|เจ้าหนี้ทั้งสิ้น|เจ้าหนี้ค้างชำระ/.test(t))return 'creditors';
- if(/planfin|ประมาณการที่ควรเป็น|ควบคุม\/ติดตาม/.test(t))return 'planfin';
- if(/รายงานรับ.?จ่าย|ยอดรับ.?จ่ายจริง|เงินบำรุงคงเหลือ/.test(t))return 'cash';
- return 'unknown';
-}
-function ocrMonthFromText(text){
- const t=ocrNormalize(text);
- const names={'ม.ค.':1,'มค':1,'มกราคม':1,'ก.พ.':2,'กพ':2,'กุมภาพันธ์':2,'มี.ค.':3,'มีค':3,'มีนาคม':3,'เม.ย.':4,'เมย':4,'เมษายน':4,'พ.ค.':5,'พค':5,'พฤษภาคม':5,'มิ.ย.':6,'มิย':6,'มิถุนายน':6,'ก.ค.':7,'กค':7,'กรกฎาคม':7,'ส.ค.':8,'สค':8,'สิงหาคม':8,'ก.ย.':9,'กย':9,'กันยายน':9,'ต.ค.':10,'ตค':10,'ตุลาคม':10,'พ.ย.':11,'พย':11,'พฤศจิกายน':11,'ธ.ค.':12,'ธค':12,'ธันวาคม':12};
- for(const [n,m] of Object.entries(names)){const re=new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[-/]?\\s*(25\\d\\d|\\d\\d)','i');const x=t.match(re);if(x)return {month:m,year:+x[1]+(+x[1]<100?2500:0)};}
- return null;
-}
-function ocrParseCodeRows(text,type){
- const out={};
- const lines=String(text).split(/\r?\n/);
- const codeRe=/\b(P\s*0?4|P\s*0?5|P\s*0?6\s*1?|P\s*0?7|P\s*0?8|P\s*0?9|P\s*1[0-9]|P\s*2[0-5]|P\s*4\s*2\s*1|P\s*5\s*0|P\s*6\s*0|P\s*1\s*5\s*1)\b/i;
- for(const line of lines){
-  const clean=ocrNormalize(line);
-  const m=clean.match(codeRe);if(!m)continue;
-  let code=m[1].replace(/\s/g,'').toUpperCase();if(code==='P61')code='P061';
-  if(/P135|P265/.test(clean)||/รวมรายได้|รวมค่าใช้จ่าย|รวมรับ|รวมจ่าย|EBITDA|สรุป NWC/i.test(clean))continue;
-  let nums=ocrNumbers(clean.slice(m.index+m[0].length));
-  if(!nums.length)continue;
-  let val=nums[0];
-  if(type==='planfin'){
-   // ในรายงาน Planfin ยอดจริงเป็นคอลัมน์ที่ 3 หลังรหัส; ถ้า OCR เก็บตัวเลขครบ ใช้ตัวที่ 3
-   if(nums.length>=3)val=nums[2]; else continue;
-  }
-  const id=mapAiCode(type,code);
-  if(id)out[code]=val;
- }
- if(type==='cash'){
-  for(const line of lines){
-   const clean=ocrNormalize(line),nums=ocrNumbers(clean);
-   if(/เงินรับฝากอื่น/.test(clean)&&nums.length)out.P99_IN=nums[0];
-   if(/จ่ายเงินรับฝาก/.test(clean)&&nums.length)out.P99_OUT=nums[0];
-  }
- }
- return out;
-}
-function ocrParseCreditors(text){
- const rows=[];
- const lines=String(text).split(/\r?\n/);
- const groups=[
-  ['เจ้าหนี้ค่ายา',/ยา|เวชภัณฑ์มิใช่ยา/],['วัสดุวิทยาศาสตร์การแพทย์',/วิทยาศาสตร์|LAB/i],
-  ['วัสดุทั่วไป',/วัสดุทั่วไป|วัสดุสำนักงาน/],['ครุภัณฑ์',/ครุภัณฑ์/],
-  ['งบลงทุน UC',/งบลงทุน.*UC|UC.*งบลงทุน/i],['ค่าจ้างเหมา',/จ้างเหมา|ค่าจ้าง/],
-  ['ค่าตรวจห้องปฏิบัติการ',/ห้องปฏิบัติการ|LAB/i],['ค่าตรวจ CT Scan',/CT.?SCAN/i],
-  ['ค่าตรวจ MRI',/MRI/i],['ค่าสาธารณูปโภค',/สาธารณูปโภค|ค่าไฟ|ค่าน้ำ/],
-  ['ค่ารักษา OP-UC นอก CUP ในจังหวัด',/OP.?UC.*ในจังหวัด/i],
-  ['ค่ารักษา OP-UC นอก CUP ต่างจังหวัด',/OP.?UC.*ต่างจังหวัด/i],
-  ['ค่ารักษา OP-UC นอกสังกัด สป.',/OP.?UC.*สป/i],['ค่าใช้จ่ายโครงการ',/โครงการ/],
-  ['ค่าตอบแทนฉบับ 11',/ฉบับ.?11/],['ค่าตอบแทนนอกเวลา',/นอกเวลา/]
- ];
- for(const line of lines){
-  const clean=ocrNormalize(line);if(!clean||/รวม|ทั้งสิ้น|คงเหลือ ณ/.test(clean))continue;
-  const nums=ocrNumbers(clean);if(!nums.length)continue;
-  const name=clean.replace(/-?\(?\d[\d,]*(?:\.\d+)?\)?/g,' ').replace(/\s+/g,' ').trim();
-  if(name.length<3)continue;
-  const g=(groups.find(x=>x[1].test(name))||['อื่นๆ'])[0];
-  rows.push({n:name,g,a:nums[0]});
- }
- return rows;
-}
-function ocrParseCrisis(text,selectedMonth){
- const lines=String(text).split(/\r?\n/);let target=null;
- for(const line of lines){
-  const t=ocrNormalize(line);
-  const mon=ocrMonthFromText(t);
-  if(mon&&mon.month===selectedMonth){target=line;break;}
- }
- if(!target)return {};
- const n=ocrNumbers(target);
- // คอลัมน์หลังชื่อเดือน: CR, QR, Cash, NWC, NI+Depreciation
- // ตารางต้นฉบับมี ID, Ket, OrgID ก่อนคอลัมน์ CR
- const v=n.length>=8?n.slice(3,8):n;
- return v.length>=5?{CR:v[0],QR:v[1],CASH:v[2],NWC:v[3],NIDEP:v[4]}:{};
-}
-function ocrParseCost(text){
- const t=ocrNormalize(text);
- const result={};
- // อ่านเฉพาะตัวเลขในแถว/คอลัมน์อ้างอิงที่ OCR ระบุได้ชัดเจน
- const lines=t.split(/\r?\n/);
- const findRow=(re)=>{const l=lines.find(x=>re.test(x));return l?ocrNumbers(l):[];};
- const op=findRow(/ผู้ป่วยนอก|mean.*1sd.*กค|ต้นทุนผู้ป่วยนอก/i);
- const ip=findRow(/ผู้ป่วยใน|mean.*1sd.*กค|ต้นทุนผู้ป่วยใน/i);
- if(op.length>=3){result.opMean=op[op.length-3];result.opSd=op[op.length-2];result.opLimit=op[op.length-1];}
- if(ip.length>=3){result.ipMean=ip[ip.length-3];result.ipSd=ip[ip.length-2];result.ipLimit=ip[ip.length-1];}
- return result;
-}
-async function handleAIImage(input){
- const file=input.files&&input.files[0];if(!file)return;
- const sy=+$('#aYear').value,sm=+$('#aMonth').value;
- toast('📷 กำลังอ่านภาพด้วย OCR ในเบราว์เซอร์ อาจใช้เวลาสักครู่...');
- try{
-  if(!window.Tesseract)throw new Error('โหลด OCR engine ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บและลองใหม่');
-  const worker=await Tesseract.createWorker('tha+eng',1,{logger:m=>{if(m.status==='recognizing text')$('#aStatus').textContent='กำลังอ่าน OCR '+Math.round((m.progress||0)*100)+'%';}});
-  let result;
-  try{result=await worker.recognize(file);}finally{await worker.terminate();}
-  const text=result.data.text||'';
-  if(text.trim().length<10)throw new Error('อ่านข้อความจากภาพไม่ได้ กรุณาถ่ายให้ชัดและตรง');
-  const type=ocrDetectType(text),monthInfo=ocrMonthFromText(text);
-  let vals={},creds=[];
-  if(type==='cash'||type==='planfin')vals=ocrParseCodeRows(text,type);
-  else if(type==='crisis')vals=ocrParseCrisis(text,((sm+8)%12)+1);
-  else if(type==='creditors')creds=ocrParseCreditors(text);
-  else if(type==='cost')vals=ocrParseCost(text);
-  if(!Object.keys(vals).length&&!creds.length){
-   const preview=text.slice(0,700).replace(/\s+/g,' ');
-   throw new Error('OCR อ่านข้อความได้ แต่ยังจับคู่ตัวเลขไม่ได้อย่างปลอดภัย ('+type+'). ข้อความที่อ่านได้: '+preview);
-  }
-  if($('#aCum').checked){$('#aCum').checked=false;fillMonthForm();}
-  document.querySelectorAll('input.ai-filled').forEach(x=>x.classList.remove('ai-filled'));
-  let filled=0;
-  if(type==='cost')filled=fillCostFromAI(vals,sy,sm);
-  else Object.entries(vals).forEach(([k,val])=>{
-   const id=mapAiCode(type,k),el=id&&document.getElementById('in_'+id),num=parseNum(val);
-   if(el&&num!=null){el.value=num;el.classList.add('ai-filled');filled++;const d=el.closest('details');if(d)d.open=true;}
-  });
-  if(creds.length)fillCredForm(creds);
-  calcTotals();
-  const mismatch=monthInfo&&monthInfo.year>2500&&(((monthInfo.month-10+12)%12)+1!==sm||monthInfo.year+(monthInfo.month>=10?1:0)!==sy);
-  const typeNames={cash:'รายงานเงินบำรุง',planfin:'รายงาน Planfin',creditors:'ทะเบียนเจ้าหนี้',crisis:'วิกฤต 7 ระดับ',cost:'ต้นทุนหน่วยบริการ'};
-  const msg=`OCR อ่าน${typeNames[type]||'รายงาน'}ได้ ${filled} ช่อง${creds.length?' และเจ้าหนี้ '+creds.length+' รายการ':''}`;
-  $('#aStatus').textContent=msg+' — กรุณาตรวจสอบตัวเลขทุกช่องก่อนบันทึก';
-  toast(msg+(mismatch?' ⚠️ เดือนในรายงานอาจไม่ตรงกับเดือนที่เลือก':'')+' กรุณาตรวจสอบก่อนบันทึก',mismatch?'err':'');
- }catch(e){$('#aStatus').textContent='OCR ไม่สำเร็จ: '+e.message;toast('อ่านรูปไม่สำเร็จ: '+e.message,'err');}
- finally{input.value='';}
-}
-function fillCostFromAI(vals,y,m){
- $('#costYear').value=y;$('#costMonth').value=String(m);fillCostForm();
- const map={hospTotal:'costHospTotal',hospUsed:'costHospUsed',ipUsed:'costIPUsed',opMean:'costOPMean',opSd:'costOPSD',opLimit:'costOPLimit',ipMean:'costIPMean',ipSd:'costIPSD',ipLimit:'costIPLimit'};
- let n=0;Object.entries(map).forEach(([k,id])=>{const x=parseNum(vals[k]);if(x!=null){const el=$('#'+id);el.value=x;el.classList.add('ai-filled');n++;}});
- const card=$('#costYear').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});return n;
-}
+/* ---------- แบบฟอร์มบันทึกข้อมูลจากรายงานต้นฉบับ ---------- */
+/* การนำเข้าข้อมูลใช้การกรอกตัวเลขจากรายงานต้นฉบับโดยตรง ไม่มี OCR/AI */
 
-/* ---------- ฟอร์มรายเดือน ---------- */
 function groupHTML(g,prefix,totalId,open,items,title,isFlow){
  return `<details class="fgroup" ${open?'open':''}><summary><span>${title}</span>${isFlow?`<span class="gt" id="${totalId}">0.00</span>`:''}</summary><div class="fgrid">${items.map(([c,n])=>`<label class="fi"><span><b>${c}</b> ${n}</span><input id="${prefix}${c}${g==='cashIn'||g==='cashOut'?'_'+g:''}" data-g="${g}" data-c="${c}" inputmode="decimal" placeholder="0.00" oninput="calcTotals()"></label>`).join('')}</div></details>`;}
 function buildMonthForm(){$('#monthForm').innerHTML=FORM_GROUPS.map(g=>groupHTML(g,'in_','gt_'+g,['income','expense','crisis'].includes(g),GROUPS[g].items,GROUPS[g].title,GROUPS[g].type==='flow')).join('');}
@@ -1071,7 +904,6 @@ async function changePassword(){
   toast('เปลี่ยนรหัสผ่านสำเร็จ ✔');$('#newPw').value='';
  }catch(e){toast(e.message,'err');}
 }
-
 function parseNum(s){if(s==null)return null;s=String(s).trim();if(s==='')return null;let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}s=s.replace(/[,\s฿]/g,'');if(s==='-')return 0;const n=Number(s);return isNaN(n)?null:(neg?-n:n);}
 function sumR(y,c,a,b){let s=0;for(let i=a;i<=b;i++)s+=n0(v(y,i,c));return s;}
 
