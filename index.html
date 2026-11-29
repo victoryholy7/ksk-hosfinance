@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{--g0:#052e22;--g1:#0b3d2e;--g2:#14532d;--g3:#1f7a4d;--g4:#10b981;--au2:#f5d76e;--au3:#d4af37;--au4:#a67c00;--red:#dc2626;--ok:#059669;--ink:#1e293b;--muted:#64748b}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -118,13 +119,6 @@ table.plan-t{font-size:13px}
 .plan-t tr.total td.sumc{background:#fde68a!important}.plan-t tr.total td.planc{background:#a5f3fc!important}
 .pct-good{background:#bbf7d0;color:#14532d}.pct-bad{background:#fecaca;color:#991b1b}.pct-mid{background:#fef08a;color:#713f12}
 .dash-panel,.admin-panel{display:none}.dash-panel.show,.admin-panel.show{display:block}
-.pf-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.pf-kpi{border-radius:16px;padding:16px;color:#fff;background:linear-gradient(135deg,#0b3d2e,#16835d);box-shadow:0 8px 20px rgba(0,0,0,.14)}
-.pf-kpi.exp{background:linear-gradient(135deg,#7f1d1d,#dc6262)}.pf-kpi.nwc{background:linear-gradient(135deg,#174b78,#2f86b8)}.pf-kpi.cash{background:linear-gradient(135deg,#7c5a05,#d4a72c)}
-.pf-kpi small{display:block;opacity:.9;font-size:13px}.pf-kpi strong{display:block;font:700 22px Prompt;margin:5px 0}.pf-kpi span{font-size:12px}
-.cost-summary{width:100%;border-collapse:collapse;font-size:14px}.cost-summary th{background:#153d5b;color:#fff;padding:10px}.cost-summary td{padding:9px;border-bottom:1px solid #e2e8f0}.cost-summary td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cost-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cost-charts .card{margin:0}
-@media(max-width:760px){.cost-charts{grid-template-columns:1fr}.pf-kpi strong{font-size:19px}}
 </style>
 </head>
 <body>
@@ -181,34 +175,11 @@ table.plan-t{font-size:13px}
     <button class="tab" onclick="dashTab('p-cred',this)">🧾 เจ้าหนี้</button>
   </div>
   <div class="dash-panel show" id="p-ov"><div class="card"><h3>📌 สรุปภาพรวมการเงิน เทียบเดือนก่อนหน้า</h3><div class="tbl-wrap"><table class="sum-t" id="ovSummary"></table></div><div class="note" id="ovSummaryNote"></div></div><div class="grid g-kpi" id="ovKpi"></div><div class="grid g2"><div class="card"><h3>📊 รายได้ – ค่าใช้จ่าย</h3><div class="chart-box"><canvas id="ovTrend"></canvas></div></div><div class="card"><h3>💡 วิเคราะห์สำหรับกลุ่มงานบริหารทั่วไป</h3><ul class="ins" id="ovIns"></ul></div></div><div class="card"><h3>📈 เปรียบเทียบรายหมวด</h3><div class="tbl-wrap"><table class="t" id="ovCompare"></table></div></div></div>
-  <div class="dash-panel" id="p-pf">
-    <div class="card">
-      <h3>📊 สรุปสถานะการเงินการคลัง Planfin ประจำเดือน</h3>
-      <div class="note" id="pfSummaryPeriod"></div>
-      <div class="pf-summary-grid" id="pfSummaryCards"></div>
-      <div class="grid g2">
-        <div><h4 style="color:var(--g2);margin:4px 0 8px">เปรียบเทียบรายได้และค่าใช้จ่าย</h4><div class="chart-box"><canvas id="pfSummaryChart"></canvas></div></div>
-        <div><h4 style="color:var(--g2);margin:4px 0 8px">รายละเอียดฐานะการเงิน</h4><div class="tbl-wrap"><table class="t" id="pfSummaryTable"></table></div><div id="pfSummaryAnalysis" class="status-line"></div></div>
-      </div>
-    </div>
-    <div class="card"><h3>📋 วิเคราะห์ข้อมูล Planfin แยกรายการ</h3><div class="formbar"><div><label>หมวดข้อมูล</label><select id="pfGroup" onchange="populateDetailItems();renderDetailDashboard()"><option value="income">รายได้ Planfin</option><option value="expense">ค่าใช้จ่าย Planfin</option><option value="balance">ฐานะการเงิน</option></select></div><div><label>รายการ</label><select id="pfItem" onchange="renderDetailDashboard()"></select></div><div><label>รูปแบบกราฟ</label><select id="chartType" onchange="renderDetailDashboard()"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div><div class="chart-box"><canvas id="detailChart"></canvas></div><div id="detailAnalysis" class="status-line"></div></div><div class="card"><h3>📑 ตารางข้อมูล Planfin</h3><div class="tbl-wrap"><table class="t" id="pfTable"></table></div></div></div>
+  <div class="dash-panel" id="p-pf"><div class="card"><h3>📋 วิเคราะห์ข้อมูล Planfin แยกรายการ</h3><div class="formbar"><div><label>หมวดข้อมูล</label><select id="pfGroup" onchange="populateDetailItems();renderDetailDashboard()"><option value="income">รายได้ Planfin</option><option value="expense">ค่าใช้จ่าย Planfin</option><option value="balance">ฐานะการเงิน</option></select></div><div><label>รายการ</label><select id="pfItem" onchange="renderDetailDashboard()"></select></div><div><label>รูปแบบกราฟ</label><select id="chartType" onchange="renderDetailDashboard()"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div><div class="chart-box"><canvas id="detailChart"></canvas></div><div id="detailAnalysis" class="status-line"></div></div><div class="card"><h3>📑 ตารางข้อมูล Planfin</h3><div class="tbl-wrap"><table class="t" id="pfTable"></table></div></div></div>
   <div class="dash-panel" id="p-cashin"><div class="card"><h3>💰 ตารางรายรับเงินบำรุง เทียบตามแผน</h3><div class="tbl-wrap"><table class="t plan-t" id="cashInMatrix"></table></div><div class="note" id="cashInMatrixNote"></div></div><div class="card"><h3>💰 วิเคราะห์รายรับ–เงินบำรุง</h3><div class="formbar"><div><label>เลือกรายการ</label><select id="cashInItem" onchange="renderCashPanel('cashIn')"></select></div><div><label>รูปแบบกราฟ</label><select id="cashInChartType" onchange="renderCashPanel('cashIn')"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div><div class="chart-box"><canvas id="cashInChart"></canvas></div><div id="cashInAnalysis" class="status-line"></div><div class="tbl-wrap"><table class="t" id="cashInTable"></table></div></div></div>
   <div class="dash-panel" id="p-cashout"><div class="card"><h3>💸 ตารางรายจ่ายเงินบำรุง เทียบตามแผน</h3><div class="tbl-wrap"><table class="t plan-t" id="cashOutMatrix"></table></div><div class="note" id="cashOutMatrixNote"></div></div><div class="card"><h3>💸 วิเคราะห์รายจ่าย–เงินบำรุง</h3><div class="formbar"><div><label>เลือกรายการ</label><select id="cashOutItem" onchange="renderCashPanel('cashOut')"></select></div><div><label>รูปแบบกราฟ</label><select id="cashOutChartType" onchange="renderCashPanel('cashOut')"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div><div class="chart-box"><canvas id="cashOutChart"></canvas></div><div id="cashOutAnalysis" class="status-line"></div><div class="tbl-wrap"><table class="t" id="cashOutTable"></table></div></div></div>
   <div class="dash-panel" id="p-crisis"><div class="card"><h3>🚦 ตารางคำนวณอัตราส่วนทางการเงิน (วิกฤต 7 ระดับ)</h3><div class="formbar"><div><label>รายการอัตราส่วน</label><select id="crisisItem" onchange="renderCashPanel('crisis')"></select></div><div><label>รูปแบบกราฟ</label><select id="crisisChartType" onchange="renderCashPanel('crisis')"><option value="line">กราฟเส้น</option><option value="bar">กราฟแท่ง</option></select></div></div><div class="chart-box"><canvas id="crisisChart"></canvas></div><div id="crisisAnalysis" class="status-line"></div><div class="tbl-wrap"><table class="t" id="crisisTable"></table></div></div></div>
-  <div class="dash-panel" id="p-cost">
-    <div class="card">
-      <h3>📊 สรุปผลการประเมินต้นทุนหน่วยบริการ (Unit Cost)</h3>
-      <div class="note" id="costSummaryNote">เปรียบเทียบต้นทุนจริงรายเดือนกับเกณฑ์ Mean+1SD ของกลุ่มโรงพยาบาลระดับเดียวกัน</div>
-      <div class="tbl-wrap"><table class="cost-summary" id="costSummaryTable"></table></div>
-      <div class="status-line" id="costAnalysis"></div>
-      <div class="formbar"><div><label>รูปแบบกราฟ</label><select id="costChartType" onchange="renderCostDashboard()"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div>
-      <div class="cost-charts">
-        <div class="card"><h3>1. ต้นทุนผู้ป่วยนอก (OPD Cost)</h3><div class="chart-box"><canvas id="costOPChart"></canvas></div></div>
-        <div class="card"><h3>2. ต้นทุนผู้ป่วยใน (IPD Cost)</h3><div class="chart-box"><canvas id="costIPChart"></canvas></div></div>
-      </div>
-      <div class="tbl-wrap" style="margin-top:18px"><table class="t" id="costTable"></table></div>
-    </div>
-  </div>
+  <div class="dash-panel" id="p-cost"><div class="card"><h3>📊 ค่าเฉลี่ยและกลุ่มต้นทุนหน่วยบริการรายเดือน</h3><div class="note">เปรียบเทียบค่าเฉลี่ย +1SD ของกลุ่มโรงพยาบาลระดับเดียวกัน โดยแสดงข้อมูลที่บันทึกไว้ในระบบ</div><div class="formbar"><div><label>ตัวชี้วัดต้นทุน</label><select id="costMetric" onchange="renderCostDashboard()"><option value="op">ต้นทุนผู้ป่วยนอก (OPD)</option><option value="ip">ต้นทุนผู้ป่วยใน (IPD)</option></select></div><div><label>รูปแบบกราฟ</label><select id="costChartType" onchange="renderCostDashboard()"><option value="bar">กราฟแท่ง</option><option value="line">กราฟเส้น</option></select></div></div><div class="chart-box"><canvas id="costChart"></canvas></div><div id="costAnalysis" class="status-line"></div><div class="tbl-wrap"><table class="t" id="costTable"></table></div></div></div>
   <div class="dash-panel" id="p-cred">
     <div class="card">
       <h3>📈 วิเคราะห์เจ้าหนี้ – เลือกรายการหรือยอดรวม</h3>
@@ -257,10 +228,10 @@ table.plan-t{font-size:13px}
         <div class="status-line" id="aStatus">พร้อมใช้งาน</div>
 
         <div class="card" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px dashed #10b981;margin-bottom:14px">
-          <h3 style="color:#065f46">🤖 AI อ่านรูปภาพรายงานอัตโนมัติ (ข้อมูลเดือน + เจ้าหนี้ + วิกฤต 7 ระดับ + ต้นทุน)</h3>
-          <p class="note" style="color:#047857;margin-bottom:8px">เลือกปีและเดือนด้านบนให้ตรงกับรายงานก่อน แล้วอัปโหลดรูป AI จะอ่านเฉพาะคอลัมน์/แถวของเดือนที่เลือกและเติมลงฟอร์มให้ (ช่องที่ AI เติมจะเป็นสีเขียว กรุณาตรวจสอบก่อนกดบันทึก)</p>
+          <h3 style="color:#065f46">📷 OCR อ่านภาพรายงานอัตโนมัติ (เงินบำรุง + Planfin + เจ้าหนี้ + วิกฤต 7 ระดับ + ต้นทุน)</h3>
+          <p class="note" style="color:#047857;margin-bottom:8px">เลือกปีและเดือนให้ตรงกับรายงานก่อน ระบบใช้ OCR ภาษาไทย/อังกฤษในเบราว์เซอร์ อ่านข้อความจากภาพโดยไม่ส่งภาพไป Gemini จากนั้นจับคู่ข้อมูลที่รู้จักและเติมช่องสีเขียว กรุณาตรวจสอบทุกตัวเลขก่อนบันทึก</p>
           <input type="file" id="aiImageFile" accept="image/*" style="display:none" onchange="handleAIImage(this)">
-          <button class="btn btn-green" onclick="$('#aiImageFile').click()">📸 เลือกรูปภาพรายงานเพื่อกรอกอัตโนมัติ</button>
+          <button class="btn btn-green" onclick="$('#aiImageFile').click()">📸 เลือกรูปภาพรายงานเพื่ออ่าน OCR</button>
         </div>
 
         <div id="monthForm"></div>
@@ -282,7 +253,7 @@ table.plan-t{font-size:13px}
         <div class="card" style="margin-top:18px;border:1px solid #0ea5e9">
           <h3>📊 บันทึกค่าเฉลี่ย +1SD กลุ่มต้นทุนหน่วยบริการรายเดือน</h3>
           <div class="formbar"><div><label>ปีงบประมาณของข้อมูลต้นทุน</label><input id="costYear" type="number" min="2500" value="2569" onchange="fillCostForm()"></div><div><label>เดือน</label><select id="costMonth" onchange="fillCostForm()"></select></div><div><label>จำนวนโรงพยาบาลทั้งหมด</label><input id="costHospTotal" type="number" min="0" value="282"></div><div><label>จำนวน รพ. ใช้คำนวณ</label><input id="costHospUsed" type="number" min="0" value="269"></div><div><label>จำนวน รพ. IPD ใช้คำนวณ</label><input id="costIPUsed" type="number" min="0" value="263"></div></div>
-          <div class="grid g2"><div><b>ต้นทุนผู้ป่วยนอก (OPD)</b><div class="formbar"><div><label>ต้นทุนจริง รพ. (บาท/Visit)</label><input id="costOPActual" type="number" step="0.01" placeholder="เช่น 1,024.05"></div><div><label>Mean</label><input id="costOPMean" type="number" step="0.01" value="916.01"></div><div><label>1SD</label><input id="costOPSD" type="number" step="0.01" value="132.98"></div><div><label>Mean + 1SD</label><input id="costOPLimit" type="number" step="0.01" value="1048.99"></div></div></div><div><b>ต้นทุนผู้ป่วยใน (IPD)</b><div class="formbar"><div><label>ต้นทุนจริง รพ. (บาท/Admit)</label><input id="costIPActual" type="number" step="0.01" placeholder="เช่น 15,737.37"></div><div><label>Mean</label><input id="costIPMean" type="number" step="0.01" value="14465.04"></div><div><label>1SD</label><input id="costIPSD" type="number" step="0.01" value="3863.89"></div><div><label>Mean + 1SD</label><input id="costIPLimit" type="number" step="0.01" value="18328.93"></div></div></div></div>
+          <div class="grid g2"><div><b>ต้นทุนผู้ป่วยนอก (OPD)</b><div class="formbar"><div><label>Mean</label><input id="costOPMean" type="number" step="0.01" value="916.01"></div><div><label>1SD</label><input id="costOPSD" type="number" step="0.01" value="132.98"></div><div><label>Mean + 1SD</label><input id="costOPLimit" type="number" step="0.01" value="1048.99"></div></div></div><div><b>ต้นทุนผู้ป่วยใน (IPD)</b><div class="formbar"><div><label>Mean</label><input id="costIPMean" type="number" step="0.01" value="14465.04"></div><div><label>1SD</label><input id="costIPSD" type="number" step="0.01" value="3863.89"></div><div><label>Mean + 1SD</label><input id="costIPLimit" type="number" step="0.01" value="18328.93"></div></div></div></div>
           <button class="btn btn-green" onclick="saveCostBenchmark()">💾 บันทึกข้อมูลต้นทุนรายเดือน</button>
           <p class="note">ตัวเลขตั้งต้นเป็นค่าจากภาพตัวอย่างกลุ่ม รพช. F2 ประชากรไม่เกิน 30,000 คน (ไตรมาส 3/2569) เลือกปีและเดือนแล้วระบบจะดึงค่าที่เคยบันทึกไว้มาแสดง โปรดตรวจสอบ/แก้ไขก่อนบันทึก</p>
         </div>
@@ -319,9 +290,8 @@ table.plan-t{font-size:13px}
           <button class="btn btn-gold" onclick="changePassword()">บันทึกรหัสผ่านใหม่</button>
         </div>
         <div class="card">
-          <h3>🤖 ตั้งค่า Gemini API Key สำหรับ AI อ่านรูป</h3>
-          <input type="password" id="apiKeyIn" placeholder="AIzaSy..." style="width:100%;margin-bottom:12px">
-          <button class="btn btn-gold" onclick="saveApiKey()">บันทึก Key ลงระบบ</button>
+          <h3>📷 การอ่านรายงานด้วย OCR</h3>
+          <p class="note">ประมวลผลในเบราว์เซอร์ ไม่ต้องใช้ Gemini API Key ภาพจะไม่ถูกส่งไปยังบริการ AI</p>
         </div>
       </div>
     </div>
@@ -351,18 +321,11 @@ const $=s=>document.querySelector(s);
 const fmt=(x,d=2)=>x==null||isNaN(x)?'-':Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const n0=x=>x==null?0:x;
-const round2=x=>Number.isFinite(Number(x))?Math.round((Number(x)+Number.EPSILON)*100)/100:0;
-const input2=x=>x==null||x===''?'':round2(x).toFixed(2);
 function curFY(){const d=new Date();return d.getFullYear()+543+(d.getMonth()>=9?1:0);}
 function monthLabel(fy,m){return MONTHS[m-1]+'-'+String((m<=3?fy-1:fy)%100).padStart(2,'0');}
-function ingest(j){D={};P={};CRED=j.creditors||[];
- COST=(j.costBenchmarks||[]).map(r=>Object.assign({},r,{
-  opCost:r.opCost==null?null:round2(r.opCost),ipCost:r.ipCost==null?null:round2(r.ipCost),
-  opMean:r.opMean==null?null:round2(r.opMean),opSd:r.opSd==null?null:round2(r.opSd),opLimit:r.opLimit==null?null:round2(r.opLimit),
-  ipMean:r.ipMean==null?null:round2(r.ipMean),ipSd:r.ipSd==null?null:round2(r.ipSd),ipLimit:r.ipLimit==null?null:round2(r.ipLimit)
- }));
- (j.plan||[]).forEach(r=>{(P[r.y]??={});P[r.y][r.c]=round2(r.v);});
- (j.data||[]).forEach(r=>{(D[r.y]??={});(D[r.y][r.m]??={});D[r.y][r.m][r.c]=round2(r.v);});}
+function ingest(j){D={};P={};CRED=j.creditors||[];COST=j.costBenchmarks||[];
+ (j.plan||[]).forEach(r=>{(P[r.y]??={});P[r.y][r.c]=Number(r.v);});
+ (j.data||[]).forEach(r=>{(D[r.y]??={});(D[r.y][r.m]??={});D[r.y][r.m][r.c]=Number(r.v);});}
 const v=(y,m,c)=>D[y]?.[m]?.[c];
 function showLoading(b){$('#loading').classList.toggle('show',b);}
 let tt;function toast(msg,type){const t=$('#toast');t.textContent=msg;t.className='show '+(type||'');clearTimeout(tt);tt=setTimeout(()=>t.className='',type==='err'?8000:3500);}
@@ -445,23 +408,7 @@ function buildDashboard(){
  FORM_GROUPS.forEach(g=>GROUPS[g].items.forEach(([c,n])=>{const a=dashVal(y,codeOf(g,c),ms,mode),b=dashVal(py,codeOf(g,c),ms,mode);t+=`<tr><td>${GROUPS[g].title}</td><td>${c}</td><td>${n}</td><td class="num">${fmt(a)}</td>`+(compare==='prev'?`<td class="num">${fmt(b)}</td><td class="num">${fmt(a-b)}</td><td class="num">${b?fmt(pctChange(a,b))+'%':'-'}</td>`:'')+'</tr>';}));
  $('#pfTable').innerHTML=t+'</tbody>';
  renderCredDashboard();
- renderPlanfinSummary();populateDetailItems();renderDetailDashboard();populateAllDashboardSelectors();renderCashPanel('cashIn');renderCashPanel('cashOut');renderCashPanel('crisis');renderCostDashboard();renderOvSummary();renderPlanMatrix('cashIn');renderPlanMatrix('cashOut');
-}
-
-function renderPlanfinSummary(){
- const y=+$('#fYear').value,m=+$('#fMonth').value,mode=$('#fMode').value,ms=monthsForDash();
- if(!y||!m)return;
- const income=dashGroup(y,'income',ms,mode),expense=dashGroup(y,'expense',ms,mode);
- const cash=dashVal(y,'P50',ms,mode),debt=dashVal(y,'P60',ms,mode),nwc=dashVal(y,'NWC',ms,mode);
- const delta=income-expense;
- $('#pfSummaryPeriod').textContent=`ข้อมูล ${fullMonthLabel(y,m)} | มุมมอง ${mode==='ytd'?'สะสมตั้งแต่ต้นปีงบประมาณ':'เฉพาะเดือนที่เลือก'}`;
- const cards=[['รายได้รวม',income,'รายได้ Planfin',''],['ค่าใช้จ่ายรวม',expense,'ค่าใช้จ่าย Planfin','exp'],['เงินบำรุงคงเหลือ',cash,'ยอดคงเหลือ ณ สิ้นเดือน','cash'],['เงินทุนหมุนเวียนสุทธิ (NWC)',nwc,'Net Working Capital','nwc']];
- $('#pfSummaryCards').innerHTML=cards.map(([name,val,sub,cls])=>`<div class="pf-kpi ${cls}"><small>${name}</small><strong>${fmt(val)} บาท</strong><span>${sub}</span></div>`).join('');
- drawValueChart('pfSummaryChart',$('#fChartType')?.value||'bar',['รายได้รวม','ค่าใช้จ่ายรวม'],[{label:'ปีงบ '+y,data:[income,expense],borderWidth:2,backgroundColor:['#16a36b','#dc6262']}]);
- const rows=[['รายได้รวม',income],['ค่าใช้จ่ายรวม',expense],['รายได้สูง/(ต่ำ)กว่าค่าใช้จ่าย',delta],['เงินบำรุงคงเหลือปลายเดือน',cash],['หนี้สินและภาระผูกพัน',debt],['เงินทุนหมุนเวียนสุทธิ (NWC)',nwc]];
- $('#pfSummaryTable').innerHTML='<thead><tr><th>รายการ</th><th>จำนวนเงิน (บาท)</th></tr></thead><tbody>'+rows.map(([n,vv])=>`<tr><td>${n}</td><td class="num">${fmt(vv)}</td></tr>`).join('')+'</tbody>';
- const expenseStatus=income>0?`ค่าใช้จ่ายคิดเป็น ${fmt(expense/income*100)}% ของรายได้`:'ยังไม่มีข้อมูลรายได้สำหรับคำนวณสัดส่วน';
- $('#pfSummaryAnalysis').textContent=`${delta>=0?'รายได้สูงกว่าค่าใช้จ่าย':'ค่าใช้จ่ายสูงกว่ารายได้'} ${fmt(Math.abs(delta))} บาท | ${expenseStatus} | หนี้สินและภาระผูกพัน ${fmt(debt)} บาท`;
+ populateDetailItems();renderDetailDashboard();populateAllDashboardSelectors();renderCashPanel('cashIn');renderCashPanel('cashOut');renderCashPanel('crisis');renderCostDashboard();renderOvSummary();renderPlanMatrix('cashIn');renderPlanMatrix('cashOut');
 }
 function populateDetailItems(){const g=$('#pfGroup')?.value||'income',sel=$('#pfItem');if(!sel)return;const old=sel.value;sel.innerHTML=GROUPS[g].items.map(([c,n])=>`<option value="${c}">${c} – ${n}</option>`).join('');if(GROUPS[g].items.some(x=>x[0]===old))sel.value=old;}
 function renderDetailDashboard(){
@@ -502,18 +449,10 @@ function ovManual(yy,mm,code){
  const x=v(yy,mm,code);return x===undefined||x===null||x===''?null:Number(x);
 }
 function ovSummaryValue(yy,mm,k){
- const manualCode={in:'OV_IN',out:'OV_OUT',P50:'OV_P50',INV:'OV_INV',P60:'OV_P60',OPEN_MONTH:'OV_OPEN_MONTH'}[k];
+ const manualCode={in:'OV_IN',out:'OV_OUT',P50:'OV_P50',INV:'OV_INV',P60:'OV_P60'}[k];
  const manual=manualCode?ovManual(yy,mm,manualCode):null;
  if(manual!==null)return manual;
- if(!monthHasData(yy,mm) && !['OPEN','OPEN_MONTH'].includes(k))return null;
- if(k==='OPEN_MONTH'){
-  if(mm===1){
-   const opening=planFor(yy).OPEN_BAL;
-   return opening===undefined||opening===null||opening===''?null:Number(opening);
-  }
-  const [oy,om]=prevPeriod(yy,mm);
-  return ovSummaryValue(oy,om,'P50');
- }
+ if(!monthHasData(yy,mm) && k!=='OPEN')return null;
  // ยอดยกมาต้นปีงบประมาณดึงจากแผนเงินบำรุงที่บันทึกไว้ ไม่ใช่ยอดสุทธิหลังหักหนี้
  if(k==='OPEN'){
   const opening=planFor(yy).OPEN_BAL;
@@ -557,8 +496,8 @@ function formatOvInput(el){
  try{el.setSelectionRange(newPos,newPos);}catch(e){}
 }
 function ovInput(yy,mm,k,value){
- const code={in:'OV_IN',out:'OV_OUT',INV:'OV_INV',P60:'OV_P60',OPEN_MONTH:'OV_OPEN_MONTH'}[k];
- const val=value==null?'':fmt(value);
+ const code={in:'OV_IN',out:'OV_OUT',INV:'OV_INV',P60:'OV_P60'}[k];
+ const val=value==null?'':formatOvNumber(value);
  return `<input class="ov-edit" type="text" inputmode="decimal"
   aria-label="${k} ${fullMonthLabel(yy,mm)}" data-year="${yy}" data-month="${mm}" data-code="${code}"
   value="${esc(val)}" placeholder="-" oninput="formatOvInput(this);updateOvSummaryPreview()">`;
@@ -569,7 +508,6 @@ function renderOvSummary(){
  const [py,pm]=prevPeriod(y,m);
  const rows=[
   ['เงินคงเหลือยกมาต้นปีงบประมาณ','OPEN','flat'],
-   ['เงินคงเหลือต้นเดือน','OPEN_MONTH','flat'],
   ['1. รายรับสะสม','in','up'],
   ['2. รายจ่ายสะสม','out','down'],
   ['3. เงินบำรุงคงเหลือปลายเดือน','P50','up'],
@@ -589,7 +527,7 @@ function renderOvSummary(){
  const sourceNow=planFor(y).OPEN_BAL==null?'ยังไม่ได้บันทึกยอดยกมาต้นปีในแท็บแผนเงินบำรุง':'แผนเงินบำรุง ปีงบประมาณ '+y+' (ช่อง เงินคงเหลือยกมา ณ ต้นปีงบ)';
  const sourcePrev=planFor(py).OPEN_BAL==null?'ยังไม่มีข้อมูลยอดยกมาต้นปีของปีงบประมาณ '+py:'แผนเงินบำรุง ปีงบประมาณ '+py+' (ช่อง เงินคงเหลือยกมา ณ ต้นปีงบ)';
  $('#ovSummaryNote').innerHTML=`<div class="ov-help"><b>ที่มาของยอดยกมา</b><br>เดือน ${fullMonthLabel(y,m)}: ${sourceNow} = <b>${fmt(openNow)} บาท</b><br>เดือน ${fullMonthLabel(py,pm)}: ${sourcePrev} = <b>${fmt(openPrev)} บาท</b><br><span>ยอดยกมาต้นปีงบประมาณจะคงเดิมตลอดปีงบประมาณ ส่วนรายรับและรายจ่ายจะสะสมเพิ่มตามเดือนที่เลือก</span></div>
- <div class="ov-formula"><b>สูตรคำนวณ</b><br>เงินคงเหลือปลายเดือน = เงินคงเหลือต้นเดือน + รายรับประจำเดือน − รายจ่ายประจำเดือน<br>เงินคงเหลือต้นเดือน = เงินบำรุงคงเหลือปลายเดือนของเดือนก่อนหน้า (เดือนแรกใช้ยอดยกมาต้นปี)<br>เงินบำรุงคงเหลือสุทธิ = เงินบำรุงคงเหลือปลายเดือน − งบลงทุนที่กันไว้ − หนี้สินและภาระผูกพัน</div>
+ <div class="ov-formula"><b>สูตรคำนวณ</b><br>เงินบำรุงคงเหลือปลายเดือน = เงินคงเหลือยกมาต้นปี + รายรับสะสม − รายจ่ายสะสม<br>เงินบำรุงคงเหลือสุทธิ = เงินบำรุงคงเหลือปลายเดือน − งบลงทุนที่กันไว้ − หนี้สินและภาระผูกพัน</div>
  <div style="margin-top:9px">แก้ไขตัวเลขรายรับสะสม รายจ่ายสะสม งบลงทุน และหนี้สินได้ แล้วกดบันทึกข้อมูล ส่วนยอดยกมาต้นปีดึงจากแท็บแผนเงินบำรุงโดยอัตโนมัติ <button type="button" class="btn btn-green sm" style="margin-left:8px" onclick="saveOvSummary()">💾 บันทึกข้อมูล</button></div>
  ${[openNow,openPrev].some(x=>x==null)?'<div style="margin-top:6px;color:#b91c1c;font-weight:600">⚠️ ยังไม่มีข้อมูลยอดยกมาต้นปีของบางปีงบประมาณ กรุณาบันทึกในแท็บแผนเงินบำรุงก่อน</div>':''}`;
  updateOvSummaryPreview();
@@ -602,9 +540,9 @@ function readOvInput(yy,mm,code){
 function updateOvSummaryPreview(){
  const y=+$('#fYear').value,m=+$('#fMonth').value;if(!y||!m)return;
  const [py,pm]=prevPeriod(y,m),vals={};
- const rows=[['OPEN','flat'],['OPEN_MONTH','flat'],['in','up'],['out','down'],['P50','up'],['INV','down'],['P60','down']];
+ const rows=[['OPEN','flat'],['in','up'],['out','down'],['P50','up'],['INV','down'],['P60','down']];
  rows.forEach(([k,dir])=>{
-  const code={OPEN:'OV_OPEN',OPEN_MONTH:'OV_OPEN_MONTH',in:'OV_IN',out:'OV_OUT',P50:'OV_P50',INV:'OV_INV',P60:'OV_P60'}[k];
+  const code={OPEN:'OV_OPEN',in:'OV_IN',out:'OV_OUT',P50:'OV_P50',INV:'OV_INV',P60:'OV_P60'}[k];
   const a=k==='OPEN'||k==='P50'?ovSummaryValue(py,pm,k):readOvInput(py,pm,code);
   const b=k==='OPEN'||k==='P50'?ovSummaryValue(y,m,k):readOvInput(y,m,code);
   vals[k]=[a,b];
@@ -626,7 +564,7 @@ async function saveOvSummary(){
  document.querySelectorAll('.ov-edit').forEach(el=>{
   const y=+el.dataset.year,m=+el.dataset.month,id=y+'_'+m;
   if(!months[id])months[id]={year:y,month:m,values:{}};
-  months[id].values[el.dataset.code]=el.value.trim()===''?null:round2(Number(el.value.replace(/,/g,'')));
+  months[id].values[el.dataset.code]=el.value.trim()===''?null:Number(el.value.replace(/,/g,''));
  });
  if(!Object.keys(months).length)return;
  if(!confirm('ยืนยันบันทึกตัวเลขสรุปภาพรวมการเงินของสองเดือนนี้?'))return;
@@ -669,10 +607,10 @@ function buildPlanForm(){
 }
 function fillPlanForm(){
  const y=+$('#planYear')?.value;if(!y)return;const pl=planFor(y);
- document.querySelectorAll('#planForm input[data-k]').forEach(i=>{const x=pl[i.dataset.k];i.value=input2(x);});
+ document.querySelectorAll('#planForm input[data-k]').forEach(i=>{const x=pl[i.dataset.k];i.value=x==null?'':x;});
 }
 function loadPlanPreset(){
- document.querySelectorAll('#planForm input[data-k]').forEach(i=>{const x=PLAN_PRESET_2569[i.dataset.k];i.value=input2(x);});
+ document.querySelectorAll('#planForm input[data-k]').forEach(i=>{const x=PLAN_PRESET_2569[i.dataset.k];i.value=x==null?'':x;});
  $('#planYear').value=[...$('#planYear').options].some(o=>o.value==='2569')?'2569':$('#planYear').value;
  toast('ใส่ค่าแผนปีงบ 2569 ตามรูปแล้ว กรุณาตรวจสอบและกด "บันทึกแผนเงินบำรุง"');
 }
@@ -681,7 +619,7 @@ async function savePlanForm(){
  const values={};let err=null;
  document.querySelectorAll('#planForm input[data-k]').forEach(i=>{
   const raw=i.value.trim();if(raw===''){delete values[i.dataset.k];return;}
-  const n=parseNum(raw);if(n==null){err=i.dataset.k;return;}values[i.dataset.k]=round2(n);});
+  const n=parseNum(raw);if(n==null){err=i.dataset.k;return;}values[i.dataset.k]=n;});
  if(err)return toast('ตัวเลขไม่ถูกต้องที่ '+err,'err');
  if(!confirm(`ยืนยันบันทึกแผนเงินบำรุงปีงบ ${y} ?`))return;
  try{await api('savePlan',{year:y,values},{keepForm:true});buildDashboard();toast('บันทึกแผนเงินบำรุงสำเร็จ ✔');}
@@ -778,41 +716,29 @@ function costRowsFor(yy,ms,q){
  return leg.concat(mon);
 }
 function renderCostDashboard(){
- const y=+$('#fYear').value,q=$('#fQuarter').value,compare=$('#fCompare').value,ms=monthsForDash();
- const rows=costRowsFor(y,ms,q),prev=costRowsFor(y-1,ms,q),typ=$('#costChartType')?.value||'bar';
- const labels=rows.map(costLabel);
- const drawMetric=(canvas,actualKey,limitKey)=>{
-  const actual=rows.map(r=>r[actualKey]==null?null:Number(r[actualKey]));
-  const limit=rows.map(r=>r[limitKey]==null?null:Number(r[limitKey]));
-  const sets=[{label:'ต้นทุนจริง รพ.',data:actual,borderWidth:3,tension:.25},{label:'เกณฑ์ Mean + 1SD',data:limit,borderWidth:2,borderDash:[7,5],tension:.2}];
-  if(compare==='prev'&&prev.length)sets.push({label:'ต้นทุนจริงปีก่อน',data:rows.map(r=>{const z=prev.find(x=>costKey(x)===costKey(r));return z&&z[actualKey]!=null?Number(z[actualKey]):null;}),borderWidth:2,tension:.25});
-  drawValueChart(canvas,typ,labels,sets);
- };
- drawMetric('costOPChart','opCost','opLimit');drawMetric('costIPChart','ipCost','ipLimit');
- const status=(a,l)=>a==null||l==null?'ไม่มีข้อมูล':a<=l?'ผ่านเกณฑ์':'สูงกว่าเกณฑ์';
- const latest=rows.length?rows[rows.length-1]:null;
- const period=q!=='all'?'ไตรมาส '+q:(ms.length>1?monthLabel(y,ms[0])+' – '+monthLabel(y,ms[ms.length-1]):monthLabel(y,ms[0]));
- $('#costAnalysis').textContent=rows.length?`ข้อมูลต้นทุนหน่วยบริการ ปีงบประมาณ ${y} (${period}) | OPD ล่าสุด ${latest?.opCost==null?'-':fmt(latest.opCost)} บาท/Visit (${status(latest?.opCost,latest?.opLimit)}) | IPD ล่าสุด ${latest?.ipCost==null?'-':fmt(latest.ipCost)} บาท/Admit (${status(latest?.ipCost,latest?.ipLimit)})`:'ยังไม่มีข้อมูลต้นทุนในช่วงที่เลือก กรุณาบันทึกข้อมูลรายเดือนใน Admin';
- const summaryRows=rows.map((r,i)=>{
-  const p=i>0?rows[i-1]:null,od=p&&p.opCost!=null&&r.opCost!=null?r.opCost-p.opCost:null,id=p&&p.ipCost!=null&&r.ipCost!=null?r.ipCost-p.ipCost:null;
-  const badge=(a,l)=>status(a,l)==='ผ่านเกณฑ์'?'<span class="badge b-good">ผ่านเกณฑ์</span>':status(a,l)==='สูงกว่าเกณฑ์'?'<span class="badge b-bad">สูงกว่าเกณฑ์</span>':'-';
-  return `<tr><td>${costLabel(r)}</td><td class="num">${r.opCost==null?'-':fmt(r.opCost)}</td><td class="num">${r.opLimit==null?'-':fmt(r.opLimit)}</td><td>${badge(r.opCost,r.opLimit)}</td><td class="num">${od==null?'-':(od>0?'+':'')+fmt(od)}</td><td class="num">${r.ipCost==null?'-':fmt(r.ipCost)}</td><td class="num">${r.ipLimit==null?'-':fmt(r.ipLimit)}</td><td>${badge(r.ipCost,r.ipLimit)}</td><td class="num">${id==null?'-':(id>0?'+':'')+fmt(id)}</td></tr>`;
- }).join('');
- $('#costSummaryTable').innerHTML='<thead><tr><th>เดือน</th><th>OPD จริง</th><th>OPD เกณฑ์</th><th>สถานะ OPD</th><th>เปลี่ยนแปลง OPD</th><th>IPD จริง</th><th>IPD เกณฑ์</th><th>สถานะ IPD</th><th>เปลี่ยนแปลง IPD</th></tr></thead><tbody>'+(summaryRows||'<tr><td colspan="9">ไม่มีข้อมูลในช่วงที่เลือก</td></tr>')+'</tbody>';
+ const y=+$('#fYear').value,q=$('#fQuarter').value,metric=$('#costMetric')?.value||'op',compare=$('#fCompare').value,ms=monthsForDash();
+ const rows=costRowsFor(y,ms,q),prev=costRowsFor(y-1,ms,q);
+ const keyMean=metric==='op'?'opMean':'ipMean',keyLimit=metric==='op'?'opLimit':'ipLimit',labs=rows.map(costLabel);
+ const pv=(k,key)=>{const r=prev.find(x=>costKey(x)===k);return r?r[key]:null;};
+ const sets=[{label:'Mean ปี '+y,data:rows.map(r=>r[keyMean]),borderWidth:3,tension:.25},{label:'Mean + 1SD ปี '+y,data:rows.map(r=>r[keyLimit]),borderWidth:3,tension:.25}];
+ if(compare==='prev'&&prev.length){sets.push({label:'Mean ปีก่อน',data:rows.map(r=>pv(costKey(r),keyMean)),borderWidth:2,tension:.25});sets.push({label:'Mean + 1SD ปีก่อน',data:rows.map(r=>pv(costKey(r),keyLimit)),borderWidth:2,tension:.25});}
+ drawValueChart('costChart',$('#costChartType')?.value||'bar',labs,sets);
+ const rangeTxt=q!=='all'?'ไตรมาส '+q:(ms.length>1?monthLabel(y,ms[0])+' – '+monthLabel(y,ms[ms.length-1]):monthLabel(y,ms[0]));
+ $('#costAnalysis').textContent=rows.length?`แสดงข้อมูล ${metric==='op'?'ต้นทุนผู้ป่วยนอก':'ต้นทุนผู้ป่วยใน'} ปีงบประมาณ ${y} (${rangeTxt}) รายเดือน โดยใช้ค่า Mean + 1SD เป็นค่าอ้างอิงของกลุ่มโรงพยาบาล`:'ยังไม่มีข้อมูลต้นทุนในช่วงที่เลือก กรุณาบันทึกข้อมูลรายเดือนใน Admin';
  $('#costTable').innerHTML='<thead><tr><th>เดือน</th><th>จำนวน รพ. ทั้งหมด</th><th>รพ. OPD ใช้คำนวณ</th><th>OPD Mean</th><th>OPD 1SD</th><th>OPD Mean+1SD</th><th>รพ. IPD ใช้คำนวณ</th><th>IPD Mean</th><th>IPD 1SD</th><th>IPD Mean+1SD</th></tr></thead><tbody>'+(rows.length?rows.map(r=>`<tr><td>${costLabel(r)}</td><td class="num">${fmt(r.hospTotal,0)}</td><td class="num">${fmt(r.hospUsed,0)}</td><td class="num">${fmt(r.opMean)}</td><td class="num">${fmt(r.opSd)}</td><td class="num">${fmt(r.opLimit)}</td><td class="num">${fmt(r.ipUsed,0)}</td><td class="num">${fmt(r.ipMean)}</td><td class="num">${fmt(r.ipSd)}</td><td class="num">${fmt(r.ipLimit)}</td></tr>`).join(''):'<tr><td colspan="10">ยังไม่มีข้อมูลค่าเฉลี่ยกลุ่มต้นทุนสำหรับปี/เดือนที่เลือก กรุณาบันทึกในส่วน Admin</td></tr>')+'</tbody>';
 }
 function buildCostMonthSelect(){const el=$('#costMonth');if(!el||el.options.length)return;el.innerHTML=MONTHS.map((x,i)=>`<option value="${i+1}">${x}</option>`).join('');el.value='9';}
 function fillCostForm(){
  const y=+$('#costYear').value,m=+$('#costMonth').value;
- const r=COST.find(x=>+x.y===y&&+x.m===m);if(!r){['costOPActual','costIPActual'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});return;}
- const set=(id,val)=>{$('#'+id).value=input2(val);};
- set('costHospTotal',r.hospTotal);set('costHospUsed',r.hospUsed);set('costIPUsed',r.ipUsed);set('costOPActual',r.opCost);set('costIPActual',r.ipCost);
+ const r=COST.find(x=>+x.y===y&&+x.m===m);if(!r)return;
+ const set=(id,val)=>{$('#'+id).value=val;};
+ set('costHospTotal',r.hospTotal);set('costHospUsed',r.hospUsed);set('costIPUsed',r.ipUsed);
  set('costOPMean',r.opMean);set('costOPSD',r.opSd);set('costOPLimit',r.opLimit);
  set('costIPMean',r.ipMean);set('costIPSD',r.ipSd);set('costIPLimit',r.ipLimit);
 }
 async function saveCostBenchmark(){
  const y=+$('#costYear').value,m=+$('#costMonth').value;
- const payload={year:y,month:m,hospTotal:+$('#costHospTotal').value,hospUsed:+$('#costHospUsed').value,ipUsed:+$('#costIPUsed').value,opCost:parseNum($('#costOPActual').value)==null?null:round2(parseNum($('#costOPActual').value)),ipCost:parseNum($('#costIPActual').value)==null?null:round2(parseNum($('#costIPActual').value)),opMean:+$('#costOPMean').value,opSd:+$('#costOPSD').value,opLimit:+$('#costOPLimit').value,ipMean:+$('#costIPMean').value,ipSd:+$('#costIPSD').value,ipLimit:+$('#costIPLimit').value};
+ const payload={year:y,month:m,hospTotal:+$('#costHospTotal').value,hospUsed:+$('#costHospUsed').value,ipUsed:+$('#costIPUsed').value,opMean:+$('#costOPMean').value,opSd:+$('#costOPSD').value,opLimit:+$('#costOPLimit').value,ipMean:+$('#costIPMean').value,ipSd:+$('#costIPSD').value,ipLimit:+$('#costIPLimit').value};
  if(!confirm(`ยืนยันบันทึกข้อมูลต้นทุนเดือน ${monthLabel(y,m)} ?`))return;
  try{await api('saveCostBenchmark',payload);if([...$('#fYear').options].some(o=>+o.value===y))$('#fYear').value=String(y);refreshDashMonthOptions(m);$('#fMonth').value=String(m);$('#fQuarter').value='all';onFilter();toast('บันทึกข้อมูลต้นทุนรายเดือนแล้ว ✔');}catch(e){toast(e.message,'err');}
 }
@@ -900,28 +826,7 @@ function buildFilters(){
  dashFiltersInitialized=true;fillMonthForm();populateAllDashboardSelectors();if(document.querySelector('#planForm')&&!document.querySelector('#planForm input'))buildPlanForm();else fillPlanForm();
 }
 
-/* ---------- AI อ่านรูป ---------- */
-function resizeImage(file,maxSide=1200){
- return new Promise((resolve,reject)=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const k=Math.min(1,maxSide/Math.max(img.width,img.height));
-   const c=document.createElement('canvas');
-   c.width=Math.round(img.width*k);
-   c.height=Math.round(img.height*k);
-   const ctx=c.getContext('2d');
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
-   ctx.drawImage(img,0,0,c.width,c.height);
-   URL.revokeObjectURL(url);
-   resolve(c.toDataURL('image/jpeg',0.68).split(',')[1]);
-  };
-  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('เปิดไฟล์รูปไม่ได้'));};
-  img.src=url;
- });
-}
-
-// แปลงรหัสที่ AI ตอบ ให้เป็น id ของช่องในฟอร์ม โดยดูตามชนิดรายงาน
-// (กลุ่มเงินบำรุงใช้ id ลงท้าย _cashIn / _cashOut ส่วนกลุ่มหลักใช้ id ปกติ)
+/* ---------- OCR อ่านรูปรายงานในเบราว์เซอร์ ---------- */
 function mapAiCode(type,k){
  let c=String(k).toUpperCase().replace(/[\s.]/g,'');
  if(c==='P61')c='P061';
@@ -937,84 +842,156 @@ function mapAiCode(type,k){
   if(/^P(0[4-9]|1[0-3]|061|1[4-9]|2[0-5]|151|421|50|60)$/.test(c))return c;
   return null;
  }
- if(type==='crisis'){
-  return ({CR:'CR',QR:'QR',CASH:'CASH',NWC:'NWC',NIDEP:'NIDEP'})[c]||null;
- }
+ if(type==='crisis')return ({CR:'CR',QR:'QR',CASH:'CASH',NWC:'NWC',NIDEP:'NIDEP'})[c]||null;
  return null;
 }
-
-// ต้นทุนหน่วยบริการ: เติมลงฟอร์มของ "เดือนที่เลือก" (ไม่ดูไตรมาส)
-function fillCostFromAI(vals,y,m){
- $('#costYear').value=y;$('#costMonth').value=String(m);
- fillCostForm();
- const map={hospTotal:'costHospTotal',hospUsed:'costHospUsed',ipUsed:'costIPUsed',opCost:'costOPActual',ipCost:'costIPActual',opMean:'costOPMean',opSd:'costOPSD',opLimit:'costOPLimit',ipMean:'costIPMean',ipSd:'costIPSD',ipLimit:'costIPLimit'};
- let n=0;
- Object.entries(map).forEach(([k,id])=>{
-  const x=parseNum(vals[k]);
-  if(x!=null){const el=$('#'+id);el.value=x;el.classList.add('ai-filled');n++;}
- });
- const card=$('#costYear').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
- return n;
+function ocrNormalize(s){
+ return String(s||'').replace(/[๐-๙]/g,ch=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(ch))
+  .replace(/[，]/g,',').replace(/[−–—]/g,'-').replace(/[Oo]/g,'0')
+  .replace(/[Il|]/g,'1').replace(/\s+/g,' ').trim();
 }
-
-async function handleAIImage(input){
- const file=input.files[0];if(!file)return;
- const sy=+$('#aYear').value,sm=+$('#aMonth').value;
- const ctx={monthLabel:monthLabel(sy,sm),monthName:FULL_MONTHS[sm-1],calMonth:((sm+8)%12)+1,calYearBE:sm<=3?sy-1:sy};
- toast(`🤖 AI กำลังอ่านรูปภาพ สำหรับเดือน ${ctx.monthLabel} ... (อาจใช้เวลา 10-60 วินาที)`);
- try{
-  const base64=await resizeImage(file);
-  const res=await api('parseImage',Object.assign({image:base64,mimeType:'image/jpeg'},ctx));
-  const r=res.result||{};
-  const type=String(r.report_type||'').toLowerCase();
-  const vals=r.values||{};
-  const hasVals=Object.keys(vals).length>0;
-
-  if(hasVals&&!['cash','planfin','crisis','cost'].includes(type)){
-   throw new Error('AI ระบุชนิดรายงานไม่ได้ ลองถ่ายให้เห็นหัวรายงานชัดๆ แล้วลองใหม่');
+function ocrNumbers(s){
+ const t=ocrNormalize(s).replace(/บาท/g,'');
+ const matches=t.match(/-?\(?\d[\d,]*(?:\.\d+)?\)?/g)||[];
+ return matches.map(x=>{let neg=/^\(.*\)$/.test(x);let n=Number(x.replace(/[(),]/g,''));return Number.isFinite(n)?(neg?-n:n):null;}).filter(x=>x!==null);
+}
+function ocrDetectType(text){
+ const t=ocrNormalize(text).toLowerCase();
+ if(/mean\s*\+\s*1sd|mean\+1sd|ต้นทุนผู้ป่วย|ต้นทุนผู้ป่วยใน|ต้นทุนผู้ป่วยนอก/.test(t))return 'cost';
+ if(/risk\s*scoring|liquid\s*index|survival\s*index|วิกฤต.{0,10}7/.test(t))return 'crisis';
+ if(/เจ้าหนี้คงเหลือ|เจ้าหนี้ทั้งสิ้น|เจ้าหนี้ค้างชำระ/.test(t))return 'creditors';
+ if(/planfin|ประมาณการที่ควรเป็น|ควบคุม\/ติดตาม/.test(t))return 'planfin';
+ if(/รายงานรับ.?จ่าย|ยอดรับ.?จ่ายจริง|เงินบำรุงคงเหลือ/.test(t))return 'cash';
+ return 'unknown';
+}
+function ocrMonthFromText(text){
+ const t=ocrNormalize(text);
+ const names={'ม.ค.':1,'มค':1,'มกราคม':1,'ก.พ.':2,'กพ':2,'กุมภาพันธ์':2,'มี.ค.':3,'มีค':3,'มีนาคม':3,'เม.ย.':4,'เมย':4,'เมษายน':4,'พ.ค.':5,'พค':5,'พฤษภาคม':5,'มิ.ย.':6,'มิย':6,'มิถุนายน':6,'ก.ค.':7,'กค':7,'กรกฎาคม':7,'ส.ค.':8,'สค':8,'สิงหาคม':8,'ก.ย.':9,'กย':9,'กันยายน':9,'ต.ค.':10,'ตค':10,'ตุลาคม':10,'พ.ย.':11,'พย':11,'พฤศจิกายน':11,'ธ.ค.':12,'ธค':12,'ธันวาคม':12};
+ for(const [n,m] of Object.entries(names)){const re=new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[-/]?\\s*(25\\d\\d|\\d\\d)','i');const x=t.match(re);if(x)return {month:m,year:+x[1]+(+x[1]<100?2500:0)};}
+ return null;
+}
+function ocrParseCodeRows(text,type){
+ const out={};
+ const lines=String(text).split(/\r?\n/);
+ const codeRe=/\b(P\s*0?4|P\s*0?5|P\s*0?6\s*1?|P\s*0?7|P\s*0?8|P\s*0?9|P\s*1[0-9]|P\s*2[0-5]|P\s*4\s*2\s*1|P\s*5\s*0|P\s*6\s*0|P\s*1\s*5\s*1)\b/i;
+ for(const line of lines){
+  const clean=ocrNormalize(line);
+  const m=clean.match(codeRe);if(!m)continue;
+  let code=m[1].replace(/\s/g,'').toUpperCase();if(code==='P61')code='P061';
+  if(/P135|P265/.test(clean)||/รวมรายได้|รวมค่าใช้จ่าย|รวมรับ|รวมจ่าย|EBITDA|สรุป NWC/i.test(clean))continue;
+  let nums=ocrNumbers(clean.slice(m.index+m[0].length));
+  if(!nums.length)continue;
+  let val=nums[0];
+  if(type==='planfin'){
+   // ในรายงาน Planfin ยอดจริงเป็นคอลัมน์ที่ 3 หลังรหัส; ถ้า OCR เก็บตัวเลขครบ ใช้ตัวที่ 3
+   if(nums.length>=3)val=nums[2]; else continue;
   }
-
-  // ค่าที่ AI เติมเป็นยอดของเดือนที่เลือกโดยตรง ไม่ใช่ยอดสะสม จึงปิดโหมด "กรอกยอดสะสม"
+  const id=mapAiCode(type,code);
+  if(id)out[code]=val;
+ }
+ if(type==='cash'){
+  for(const line of lines){
+   const clean=ocrNormalize(line),nums=ocrNumbers(clean);
+   if(/เงินรับฝากอื่น/.test(clean)&&nums.length)out.P99_IN=nums[0];
+   if(/จ่ายเงินรับฝาก/.test(clean)&&nums.length)out.P99_OUT=nums[0];
+  }
+ }
+ return out;
+}
+function ocrParseCreditors(text){
+ const rows=[];
+ const lines=String(text).split(/\r?\n/);
+ const groups=[
+  ['เจ้าหนี้ค่ายา',/ยา|เวชภัณฑ์มิใช่ยา/],['วัสดุวิทยาศาสตร์การแพทย์',/วิทยาศาสตร์|LAB/i],
+  ['วัสดุทั่วไป',/วัสดุทั่วไป|วัสดุสำนักงาน/],['ครุภัณฑ์',/ครุภัณฑ์/],
+  ['งบลงทุน UC',/งบลงทุน.*UC|UC.*งบลงทุน/i],['ค่าจ้างเหมา',/จ้างเหมา|ค่าจ้าง/],
+  ['ค่าตรวจห้องปฏิบัติการ',/ห้องปฏิบัติการ|LAB/i],['ค่าตรวจ CT Scan',/CT.?SCAN/i],
+  ['ค่าตรวจ MRI',/MRI/i],['ค่าสาธารณูปโภค',/สาธารณูปโภค|ค่าไฟ|ค่าน้ำ/],
+  ['ค่ารักษา OP-UC นอก CUP ในจังหวัด',/OP.?UC.*ในจังหวัด/i],
+  ['ค่ารักษา OP-UC นอก CUP ต่างจังหวัด',/OP.?UC.*ต่างจังหวัด/i],
+  ['ค่ารักษา OP-UC นอกสังกัด สป.',/OP.?UC.*สป/i],['ค่าใช้จ่ายโครงการ',/โครงการ/],
+  ['ค่าตอบแทนฉบับ 11',/ฉบับ.?11/],['ค่าตอบแทนนอกเวลา',/นอกเวลา/]
+ ];
+ for(const line of lines){
+  const clean=ocrNormalize(line);if(!clean||/รวม|ทั้งสิ้น|คงเหลือ ณ/.test(clean))continue;
+  const nums=ocrNumbers(clean);if(!nums.length)continue;
+  const name=clean.replace(/-?\(?\d[\d,]*(?:\.\d+)?\)?/g,' ').replace(/\s+/g,' ').trim();
+  if(name.length<3)continue;
+  const g=(groups.find(x=>x[1].test(name))||['อื่นๆ'])[0];
+  rows.push({n:name,g,a:nums[0]});
+ }
+ return rows;
+}
+function ocrParseCrisis(text,selectedMonth){
+ const lines=String(text).split(/\r?\n/);let target=null;
+ for(const line of lines){
+  const t=ocrNormalize(line);
+  const mon=ocrMonthFromText(t);
+  if(mon&&mon.month===selectedMonth){target=line;break;}
+ }
+ if(!target)return {};
+ const n=ocrNumbers(target);
+ // คอลัมน์หลังชื่อเดือน: CR, QR, Cash, NWC, NI+Depreciation
+ // ตารางต้นฉบับมี ID, Ket, OrgID ก่อนคอลัมน์ CR
+ const v=n.length>=8?n.slice(3,8):n;
+ return v.length>=5?{CR:v[0],QR:v[1],CASH:v[2],NWC:v[3],NIDEP:v[4]}:{};
+}
+function ocrParseCost(text){
+ const t=ocrNormalize(text);
+ const result={};
+ // อ่านเฉพาะตัวเลขในแถว/คอลัมน์อ้างอิงที่ OCR ระบุได้ชัดเจน
+ const lines=t.split(/\r?\n/);
+ const findRow=(re)=>{const l=lines.find(x=>re.test(x));return l?ocrNumbers(l):[];};
+ const op=findRow(/ผู้ป่วยนอก|mean.*1sd.*กค|ต้นทุนผู้ป่วยนอก/i);
+ const ip=findRow(/ผู้ป่วยใน|mean.*1sd.*กค|ต้นทุนผู้ป่วยใน/i);
+ if(op.length>=3){result.opMean=op[op.length-3];result.opSd=op[op.length-2];result.opLimit=op[op.length-1];}
+ if(ip.length>=3){result.ipMean=ip[ip.length-3];result.ipSd=ip[ip.length-2];result.ipLimit=ip[ip.length-1];}
+ return result;
+}
+async function handleAIImage(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ const sy=+$('#aYear').value,sm=+$('#aMonth').value;
+ toast('📷 กำลังอ่านภาพด้วย OCR ในเบราว์เซอร์ อาจใช้เวลาสักครู่...');
+ try{
+  if(!window.Tesseract)throw new Error('โหลด OCR engine ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บและลองใหม่');
+  const worker=await Tesseract.createWorker('tha+eng',1,{logger:m=>{if(m.status==='recognizing text')$('#aStatus').textContent='กำลังอ่าน OCR '+Math.round((m.progress||0)*100)+'%';}});
+  let result;
+  try{result=await worker.recognize(file);}finally{await worker.terminate();}
+  const text=result.data.text||'';
+  if(text.trim().length<10)throw new Error('อ่านข้อความจากภาพไม่ได้ กรุณาถ่ายให้ชัดและตรง');
+  const type=ocrDetectType(text),monthInfo=ocrMonthFromText(text);
+  let vals={},creds=[];
+  if(type==='cash'||type==='planfin')vals=ocrParseCodeRows(text,type);
+  else if(type==='crisis')vals=ocrParseCrisis(text,((sm+8)%12)+1);
+  else if(type==='creditors')creds=ocrParseCreditors(text);
+  else if(type==='cost')vals=ocrParseCost(text);
+  if(!Object.keys(vals).length&&!creds.length){
+   const preview=text.slice(0,700).replace(/\s+/g,' ');
+   throw new Error('OCR อ่านข้อความได้ แต่ยังจับคู่ตัวเลขไม่ได้อย่างปลอดภัย ('+type+'). ข้อความที่อ่านได้: '+preview);
+  }
   if($('#aCum').checked){$('#aCum').checked=false;fillMonthForm();}
   document.querySelectorAll('input.ai-filled').forEach(x=>x.classList.remove('ai-filled'));
-
   let filled=0;
-  if(type==='cost'){
-   filled=fillCostFromAI(vals,sy,sm);
-  }else{
-   Object.entries(vals).forEach(([k,val])=>{
-    const id=mapAiCode(type,k);if(!id)return;
-    const el=document.getElementById('in_'+id);
-    const num=parseNum(val);
-    if(el&&num!=null){
-     el.value=num;el.classList.add('ai-filled');filled++;
-     const d=el.closest('details');if(d)d.open=true;
-    }
-   });
-  }
-
-  const creds=(Array.isArray(r.creditors)?r.creditors:[]).filter(c=>c&&c.n&&!/^\s*รวม/.test(String(c.n)));
-  if(creds.length)fillCredForm(creds.map(c=>({n:c.n,g:c.g,a:parseNum(c.a)??0})));
-
-  // เตือนถ้าเดือนในรูปไม่ตรงกับเดือนที่เลือกในฟอร์ม
-  let warn='';
-  const rm=+r.report_month,ry=+r.report_year_be;
-  if(rm>=1&&rm<=12&&ry>2500){
-   const fm=((rm-10+12)%12)+1,fy=ry+(rm>=10?1:0);
-   if(fy!==sy||fm!==sm)warn=` ⚠️ รูปนี้เป็นรายงานเดือน ${monthLabel(fy,fm)} แต่ฟอร์มเลือก ${monthLabel(sy,sm)} กรุณาตรวจสอบเดือนก่อนบันทึก`;
-  }
-
+  if(type==='cost')filled=fillCostFromAI(vals,sy,sm);
+  else Object.entries(vals).forEach(([k,val])=>{
+   const id=mapAiCode(type,k),el=id&&document.getElementById('in_'+id),num=parseNum(val);
+   if(el&&num!=null){el.value=num;el.classList.add('ai-filled');filled++;const d=el.closest('details');if(d)d.open=true;}
+  });
+  if(creds.length)fillCredForm(creds);
   calcTotals();
-  const label={cash:'รายงานเงินบำรุง',planfin:'รายงาน Planfin',creditors:'ตารางเจ้าหนี้',crisis:'ตารางวิกฤต 7 ระดับ',cost:'ตารางต้นทุนหน่วยบริการ'}[type]||'รายงาน';
-  const ok=filled||creds.length;
-  const hint=type==='cost'?' (กดปุ่ม "บันทึกข้อมูลต้นทุนรายเดือน" ในกล่องต้นทุนเพื่อบันทึก)':' (ตรวจสอบก่อนกดบันทึก)';
-  toast(ok?`AI อ่าน${label}ของ ${ctx.monthLabel} สำเร็จ: ข้อมูล ${filled} รายการ`+(creds.length?`, เจ้าหนี้ ${creds.length} รายการ`:'')+' ✔'+hint+warn
-          :'AI อ่านรูปแล้วแต่ไม่พบข้อมูลที่ตรงกับฟอร์ม (ตรวจสอบว่าเลือกเดือนตรงกับรูป)',(ok&&!warn)?'':'err');
- }catch(e){
-  toast('อ่านรูปไม่สำเร็จ: '+e.message,'err');
- }finally{
-  input.value='';
- }
+  const mismatch=monthInfo&&monthInfo.year>2500&&(((monthInfo.month-10+12)%12)+1!==sm||monthInfo.year+(monthInfo.month>=10?1:0)!==sy);
+  const typeNames={cash:'รายงานเงินบำรุง',planfin:'รายงาน Planfin',creditors:'ทะเบียนเจ้าหนี้',crisis:'วิกฤต 7 ระดับ',cost:'ต้นทุนหน่วยบริการ'};
+  const msg=`OCR อ่าน${typeNames[type]||'รายงาน'}ได้ ${filled} ช่อง${creds.length?' และเจ้าหนี้ '+creds.length+' รายการ':''}`;
+  $('#aStatus').textContent=msg+' — กรุณาตรวจสอบตัวเลขทุกช่องก่อนบันทึก';
+  toast(msg+(mismatch?' ⚠️ เดือนในรายงานอาจไม่ตรงกับเดือนที่เลือก':'')+' กรุณาตรวจสอบก่อนบันทึก',mismatch?'err':'');
+ }catch(e){$('#aStatus').textContent='OCR ไม่สำเร็จ: '+e.message;toast('อ่านรูปไม่สำเร็จ: '+e.message,'err');}
+ finally{input.value='';}
+}
+function fillCostFromAI(vals,y,m){
+ $('#costYear').value=y;$('#costMonth').value=String(m);fillCostForm();
+ const map={hospTotal:'costHospTotal',hospUsed:'costHospUsed',ipUsed:'costIPUsed',opMean:'costOPMean',opSd:'costOPSD',opLimit:'costOPLimit',ipMean:'costIPMean',ipSd:'costIPSD',ipLimit:'costIPLimit'};
+ let n=0;Object.entries(map).forEach(([k,id])=>{const x=parseNum(vals[k]);if(x!=null){const el=$('#'+id);el.value=x;el.classList.add('ai-filled');n++;}});
+ const card=$('#costYear').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});return n;
 }
 
 /* ---------- ฟอร์มรายเดือน ---------- */
@@ -1038,7 +1015,7 @@ function fillMonthForm(){
   const k=codeOf(g,c);
   const x=v(y,m,k);let val=x;
   if(cum&&GROUPS[g].type==='flow'&&x!=null)val=sumR(y,k,1,m);
-  el.value=val==null?'':input2(val);el.classList.remove('ai-filled');
+  el.value=val==null?'':val;el.classList.remove('ai-filled');
  }));
  fillCredForm();
  calcTotals();
@@ -1064,7 +1041,7 @@ async function saveMonthAndCred(){
   const k=codeOf(g,c);
   let n=parseNum(raw);if(n==null){err=GROUPS[g].title+' '+c;return;}
   if(cum&&GROUPS[g].type==='flow')n=n-sumR(y,k,1,m-1);
-  values[k]=round2(n);
+  values[k]=Math.round(n*100)/100;
  }));
  if(err)return toast('ตัวเลขไม่ถูกต้องที่ '+err,'err');
 
@@ -1094,11 +1071,7 @@ async function changePassword(){
   toast('เปลี่ยนรหัสผ่านสำเร็จ ✔');$('#newPw').value='';
  }catch(e){toast(e.message,'err');}
 }
-async function saveApiKey(){
- const key=$('#apiKeyIn').value.trim();if(!key)return toast('ใส่ Key ด้วย','err');
- try{await api('saveApiKey',{apiKey:key},{keepForm:true});toast('บันทึก API Key แล้ว ✔');$('#apiKeyIn').value='';}
- catch(e){toast(e.message,'err');}
-}
+
 function parseNum(s){if(s==null)return null;s=String(s).trim();if(s==='')return null;let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}s=s.replace(/[,\s฿]/g,'');if(s==='-')return 0;const n=Number(s);return isNaN(n)?null:(neg?-n:n);}
 function sumR(y,c,a,b){let s=0;for(let i=a;i<=b;i++)s+=n0(v(y,i,c));return s;}
 
